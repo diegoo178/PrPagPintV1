@@ -1,0 +1,2585 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Presupuestos de pintura</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#18283b;font:16px system-ui,sans-serif}header{background:#15365a;color:white;padding:18px max(5%,calc((100% - 960px)/2));display:flex;gap:12px;align-items:center;justify-content:space-between}header b{font-size:20px}main{max-width:960px;margin:28px auto;padding:0 16px}button,input,select{font:inherit}button{border:0;border-radius:9px;padding:10px 16px;background:#1764c0;color:white;cursor:pointer}button.secondary{background:#e5edf7;color:#17395e}button.danger{background:#fbe8e8;color:#9c2424}section,.panel{background:white;border:1px solid #dce3ed;border-radius:14px;padding:20px;margin:14px 0}h1{font-size:27px;margin:10px 0}h2{font-size:20px;margin:0 0 12px}p{margin:8px 0}.muted{color:#56677c;font-size:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}input,select{width:100%;padding:10px;border:1px solid #b9c8d8;border-radius:8px;background:white;color:#18283b}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.total{font-size:25px;font-weight:700;color:#17569e}.tag{font-size:13px;color:#51647b}html,body{overflow-x:hidden;max-width:100%}
+header{flex-wrap:wrap}
+dialog{border:1px solid #dce3ed;border-radius:15px;width:min(600px,94vw);max-height:88dvh;overflow-y:auto;padding:20px;color:#18283b;background:#fff;box-shadow:0 20px 50px rgba(15,38,66,.28)}
+dialog::backdrop{background:#15263a66}
+dialog input,dialog select,dialog textarea{font-size:16px}
+.modal-fallback-backdrop{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(21,38,58,.45);z-index:9998}
+.modal-fallback-backdrop.open{display:block}
+dialog.fallback-open{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;margin:0;width:92vw;max-width:600px;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#notice{color:#9c2424}
+.price-card{border:1px solid #dce3ed;border-radius:11px;padding:12px;margin:12px 0;background:#fbfcfe}.price-card h3{font-size:16px;margin:0 0 6px;color:#17395e}.price-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.price-columns label{min-height:38px;margin:8px 0 5px}.price-columns input{min-width:0}@media(max-width:480px){.price-columns{grid-template-columns:1fr;gap:4px}.price-columns label{min-height:0}}
+
+/* Estilos del Dibujante de Planos y Mediciones */
+.planner-wrap{max-width:1280px;margin:0 auto}
+.planner-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;background:#fff;border:1px solid #dce3ed;border-radius:12px;padding:10px}
+.planner-toolbar button{padding:8px 12px;font-size:14px}
+.planner-toolbar button.active{background:#0f3e78;color:#fff;box-shadow:0 0 0 2px #9ec3f5}
+.planner-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media(max-width:900px){.planner-layout{grid-template-columns:1fr}}
+.canvas-box{position:relative;background:#fff;border:1px solid #dce3ed;border-radius:14px;overflow:hidden;touch-action:none}
+.canvas-box canvas{display:block;width:100%;height:540px;cursor:crosshair;background:#fafcff;touch-action:none}
+.planner-toolbar button{min-height:40px;touch-action:manipulation}
+@media(max-width:600px){.canvas-box canvas{height:400px}}
+.canvas-hud{position:absolute;bottom:10px;left:10px;background:rgba(21,54,90,0.9);color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;pointer-events:none;max-width:calc(100% - 20px)}
+.canvas-zoom{position:absolute;top:10px;right:10px;display:flex;gap:4px}
+.canvas-zoom button{padding:6px 10px;font-size:14px;background:#fff;color:#15365a;border:1px solid #b9c8d8}
+.inspector{background:#fff;border:1px solid #dce3ed;border-radius:14px;padding:16px}
+.inspector h3{margin:0 0 8px;font-size:17px;color:#15365a}
+.inspector .fields{grid-template-columns:1fr 1fr;gap:8px}
+.inspector label{margin:8px 0 3px;font-size:13px}
+.inspector input,.inspector select{padding:7px 8px;font-size:14px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#e5edf7;color:#17395e;font-weight:600}
+.badge.warn{background:#fef3c7;color:#92400e}
+.wall-list-item{border:1px solid #dce3ed;border-radius:9px;padding:8px 10px;margin:6px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.wall-list-item.selected{border-color:#1764c0;background:#eef4fc}
+.slab-list-item{border:1px solid #dce3ed;border-radius:9px;padding:8px 10px;margin:6px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.slab-list-item.selected{border-color:#0f766e;background:#f0fdfa}
+.opening-item{border:1px solid #dce3ed;border-radius:8px;padding:8px;margin:6px 0;background:#f8fafc;font-size:13px}
+.opening-item.selected{border-color:#d97706;background:#fffbeb}
+.planner-section-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;background:#fff;border:1px solid #dce3ed;border-radius:12px;padding:12px}
+.planner-section-bar label{margin:0 0 4px;font-size:12px;color:#56677c}
+.planner-section-bar input{padding:8px 10px;font-size:14px}
+
+@media print{body{background:white;color:#000;font:12px Arial,sans-serif}header,.no-print,.actions,button{display:none!important}main{max-width:none;margin:0;padding:0}section,#quoteDoc{border:0;padding:0;margin:0}input,textarea,select{border:0;padding:0;background:transparent;color:#000;appearance:none;resize:none}table input,table textarea,table select{font:11px Arial,sans-serif;width:100%}th,td{border:1px solid #777!important;padding:5px!important}.print-only{display:block!important}#quoteDoc{display:block!important} }
+</style><header><b>Control de pintura</b></header><main id="app"></main><dialog id="modal"></dialog><div id="modalBackdrop" class="modal-fallback-backdrop" onclick="closeModal()"></div><script>
+const types=['Esmalte','Vinílica','Impermeabilizante'];const key='pintura_presupuestos_v1';let db={prices:[85,55,95],projects:[]},active=null;let storageOK=true;try{let raw=localStorage.getItem(key);if(raw)db=JSON.parse(raw)}catch(e){storageOK=false}const app=document.getElementById('app'),modal=document.getElementById('modal');const esc=s=>String(s == null ? '' : s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=n=>n.toLocaleString('es-MX',{style:'currency',currency:'MXN'});const dimensions=s=>Array.isArray(s.dimensions)&&s.dimensions.length?s.dimensions:[{w:Number(s.w)||0,h:Number(s.h)||0,qty:Number(s.qty)||1}];const area=s=>dimensions(s).reduce((sum,d)=>sum+(Number(d.w)||0)*(Number(d.h)||0)*(Number(d.qty)||1),0) + (Array.isArray(s.slabs)?s.slabs.reduce((sum,sl)=>sum+Math.max(0,Number(sl.area)||0),0):0);const cost=s=>area(s)*s.rate;
+
+function purchasePlan(liters){
+  const need=Math.max(0,Number(liters)||0), gallonL=3.78;
+  let buckets=0,gallons=0,loose=0;
+  if(!need)return {buckets,gallons,loose,volume:0};
+  if(need<gallonL){loose=Math.ceil(need);}
+  else if(need<18){gallons=Math.ceil(need/gallonL);}
+  else {
+    buckets=Math.floor(need/19);
+    let remainder=need-buckets*19;
+    if(remainder>=18){buckets++;remainder=0;}
+    if(remainder>0){
+      let best=null;
+      for(let g=0;g<=Math.ceil(remainder/gallonL);g++){
+        const l=Math.max(0,Math.ceil(remainder-g*gallonL-1e-9));
+        const vol=g*gallonL+l, extra=vol-remainder;
+        if(vol>=remainder-1e-9 && (!best || extra<best.extra-1e-9 || (Math.abs(extra-best.extra)<1e-9 && g>best.g))){best={g,l,extra};}
+      }
+      gallons=best.g;loose=best.l;
+    }
+  }
+  return {buckets,gallons,loose,volume:buckets*19+gallons*gallonL+loose};
+}
+function planText(liters){let q=purchasePlan(liters),parts=[];if(q.buckets)parts.push(`${q.buckets} cubeta(s) de 19 L`);if(q.gallons)parts.push(`${q.gallons} galón(es) de 3.78 L`);if(q.loose)parts.push(`${q.loose} litro(s)`);return parts.join(' + ')||'Sin pintura requerida';}const application=p=>p.sections.reduce((a,s)=>a+cost(s),0);const materials=p=>(p.materials||[]).reduce((a,m)=>a+m.qty*m.price,0);const total=p=>application(p);const project=()=>{let p=db.projects.find(p=>p.id===active);if(p){if(!p.prices)p.prices=[...db.prices];if(!p.laborPrices)p.laborPrices=[...p.prices];if(!p.supplyPrices)p.supplyPrices=[...p.prices];}return p};
+const sectionRate=(p,type,mode)=>Number(((mode==='supply'?p.supplyPrices:p.laborPrices)[type] == null ? 0 : (mode==='supply'?p.supplyPrices:p.laborPrices)[type]));const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);function save(){try{localStorage.setItem(key,JSON.stringify(db));storageOK=true}catch(e){storageOK=false}}
+function show(html){
+  modal.innerHTML = html;
+  if(typeof modal.showModal === "function"){
+    modal.showModal();
+  } else {
+    modal.setAttribute("open", "");
+    modal.classList.add("fallback-open");
+    const bd = document.getElementById("modalBackdrop");
+    if(bd) bd.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+}
+function closeModal(){
+  if(typeof modal.close === "function"){
+    modal.close();
+  } else {
+    modal.removeAttribute("open");
+    modal.classList.remove("fallback-open");
+    const bd = document.getElementById("modalBackdrop");
+    if(bd) bd.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+}
+function home(){active=null;render()}function render(){let p=project();let warning=storageOK?'':'<p id="notice">No se pudo guardar en este navegador. Los cambios podrían perderse al cerrar.</p>';if(!p){app.innerHTML=warning+`<div class="row"><h1>Mis proyectos</h1><button onclick="projectForm()">+ Nuevo proyecto</button></div><p class="muted">Selecciona un proyecto para editar sus secciones.</p>`+ (db.projects.length?db.projects.map(p=>`<section><div class="row"><div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.client)} · ${p.sections.length} secciones</p></div><b>${money(total(p))}</b></div><div class="actions"><button onclick="openProject('${p.id}')">Abrir</button><button class="secondary" onclick="projectForm('${p.id}')">Editar</button><button class="danger" onclick="deleteProject('${p.id}')">Eliminar</button></div></section>`).join(''):'<section><h2>Aún no hay proyectos</h2><p>Crea el primero para comenzar a cotizar.</p></section>');return}app.innerHTML=warning+`<div class="no-print"><button class="secondary" onclick="home()">← Proyectos</button></div><h1>${esc(p.name)}</h1><p>${esc(p.client)} · ${esc(p.address)}</p><p class="muted">Fecha: ${esc(p.date)}</p><div class="actions no-print"><button onclick="sectionForm()">+ Agregar sección</button><button onclick="openPlanner()">Dibujante de planos</button><button class="secondary" onclick="config()">Precios por metro cuadrado</button><button class="secondary" onclick="projectForm('${p.id}')">Editar proyecto</button><button onclick="openQuote()">Presupuesto para cliente</button></div>`+p.sections.map((s,i)=>`<section><div class="row"><h2>${esc(s.name)} ${s.fromPlan?'<span class="badge">Desde plano</span>':''}</h2><b>${money(cost(s))}</b></div><p>${types[s.type]} · ${s.mode==='supply'?'Suministro y aplicación':'Solo mano de obra'}${s.color?' · Color: '+esc(s.color):''} · ${area(s).toFixed(2)} m²</p><p class="muted">${[...dimensions(s).map((d,j)=>`${j+1}) ${d.label?esc(d.label)+': ':''}${Number(d.w).toFixed(2)} × ${Number(d.h).toFixed(2)} m × ${d.qty} superficie(s)${d.bothSides?' (ambas caras)':''}`), ...(Array.isArray(s.slabs)?s.slabs.map((sl,j)=>`Losa ${j+1}) ${esc(sl.name||'Losa')}: ${Number(sl.area||0).toFixed(2)} m² (perímetro ${Number(sl.perimeter||0).toFixed(2)} m)`):[])].join(' · ')} · ${money(s.rate)}/m²</p><div class="actions no-print"><button class="secondary" onclick="sectionForm(${i})">Editar</button>${(s.savedPlan||s.fromPlan)?`<button class="secondary" onclick="openSectionPlan(${i})">Ver / editar plano</button>`:''}<button class="${p.quote&&p.quote.lines.some(l=>l.sid===s.sid)?'danger':'secondary'}" onclick="toggleSectionQuote(${i})">${p.quote&&p.quote.lines.some(l=>l.sid===s.sid)?'Quitar del presupuesto':'Agregar al presupuesto'}</button><button class="danger" onclick="deleteSection(${i})">Eliminar</button></div></section>`).join('')+``+suggestionsPanel(p)+workersPanel(p)+materialsPanel(p)+`${internalSummary(p)}`}
+function openProject(id){active=id;render()}function projectForm(id){let p=db.projects.find(x=>x.id===id)||{};show(`<h2>${id?'Editar':'Nuevo'} proyecto</h2><form id="f"><label>Nombre del proyecto</label><input name="name" required value="${esc(p.name)}"><label>Cliente</label><input name="client" value="${esc(p.client)}"><label>Dirección</label><input name="address" value="${esc(p.address)}"><label>Fecha</label><input type="date" name="date" required value="${esc(p.date||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10))}"><div class="actions"><button>Guardar</button><button type="button" class="secondary" onclick="closeModal()">Cancelar</button></div></form>`);document.getElementById('f').onsubmit=e=>{e.preventDefault();let data={};new FormData(e.target).forEach((value,key)=>{data[key]=value;});if(id)Object.assign(p,data);else{p={...data,id:uid(),sections:[],prices:[...db.prices]};db.projects.push(p);active=p.id}save();closeModal();render()}}
+function internalSummary(p){let revenue=application(p),wages=(p.workers||[]).reduce((a,w)=>a+w.salary*w.days,0),mat=materials(p),profit=revenue-mat-wages;return `<section class="no-print"><h2>Resumen interno del proyecto</h2><p class="muted">Área total: ${p.sections.reduce((a,s)=>a+area(s),0).toFixed(2)} m²</p><p><b>Ingreso estimado por los trabajos:</b> ${money(revenue)}</p><hr><p>− Costo de materiales: ${money(mat)}</p><p>− Salarios de trabajadores: ${money(wages)}</p><p><b>Total de costos internos:</b> ${money(mat+wages)}</p><div class="row"><h2>Utilidad estimada</h2><span class="total">${money(profit)}</span></div><p class="muted">La utilidad se estima restando los costos internos de materiales y salarios al ingreso por los trabajos. El IVA no se incluye aquí: se calcula únicamente en el presupuesto del cliente. No incluye otros gastos ni obligaciones fiscales.</p></section>`}
+function config(){
+ let p=project();if(!p)return;
+ show(`<h2>Precios por m²</h2>
+ <p class="muted">Configura cuánto cobrarás por cada tipo de pintura según la modalidad del servicio.</p>
+ <form id="f">
+ ${types.map((t,i)=>`<div class="price-card">
+   <h3>${t}</h3>
+   <div class="price-columns">
+    <div><label>Solo mano de obra ($/m²)</label><input aria-label="${t}: solo mano de obra" name="l${i}" type="number" min="0" step="0.01" required value="${p.laborPrices[i]}"></div>
+    <div><label>Suministro y aplicación ($/m²)</label><input aria-label="${t}: suministro y aplicación" name="s${i}" type="number" min="0" step="0.01" required value="${p.supplyPrices[i]}"></div>
+   </div>
+ </div>`).join('')}
+ <div class="actions"><button>Guardar</button><button type="button" class="secondary" onclick="closeModal()">Cancelar</button></div>
+ </form>`);
+ document.getElementById('f').onsubmit=e=>{
+  e.preventDefault();let d=new FormData(e.target);
+  p.laborPrices=types.map((_,i)=>Number(d.get('l'+i)));
+  p.supplyPrices=types.map((_,i)=>Number(d.get('s'+i)));
+  p.prices=[...p.laborPrices];
+  p.sections.forEach(s=>s.rate=sectionRate(p,s.type,s.mode||'labor'));
+  syncQuote(p);save();closeModal();render()
+ }
+}
+function sectionForm(i){
+ let p=project(),s=p.sections[i]||{name:'',type:0,mode:'labor',w:0,h:0,qty:1,rate:sectionRate(p,0,'labor')};
+ let currentMode=s.mode||'labor';
+ let dims=Array.isArray(s.dimensions)&&s.dimensions.length?s.dimensions.map(d=>({...d})):[{w:s.w||'',h:s.h||'',qty:s.qty||1}];
+ const dimensionRows=()=>dims.map((d,j)=>`<div class="fields dimension-row" data-index="${j}" style="border:1px solid #dce3ed;border-radius:10px;padding:10px;margin:10px 0"><div><label>Ancho ${j+1} (m)</label><input class="dim-w" type="number" min="0.01" step="any" required value="${d.w||''}"></div><div><label>Alto / largo ${j+1} (m)</label><input class="dim-h" type="number" min="0.01" step="any" required value="${d.h||''}"></div><div><label>Superficies iguales</label><input class="dim-qty" type="number" min="1" step="1" required value="${d.qty||1}"></div><div style="align-self:end"><button type="button" class="danger" onclick="removeDimensionRow(${j})" ${dims.length===1?'disabled':''}>Quitar</button></div></div>`).join('');
+ show(`<h2>${i===undefined?'Nueva':'Editar'} sección</h2><form id="f"><label>Nombre de la sección</label><input name="name" required value="${esc(s.name)}" placeholder="Ej. Fachada"><label>Tipo de pintura</label><select name="type" id="typ">${types.map((t,j)=>`<option value="${j}" ${s.type===j?'selected':''}>${t}</option>`).join('')}</select><label>Modalidad de cobro</label><select name="mode" id="mode"><option value="labor" ${currentMode==='labor'?'selected':''}>Solo mano de obra</option><option value="supply" ${currentMode==='supply'?'selected':''}>Suministro y aplicación</option></select><label>Color de pintura</label><input name="color" value="${esc(s.color||'')}" placeholder="Ej. Blanco, azul, arena..."><p class="muted">El consumo se agrupará por tipo y color. Cada sección puede tener varias medidas y se sumarán para calcular el área total.</p><div class="row"><b>Medidas de esta sección</b><button type="button" class="secondary" onclick="addDimensionRow()">+ Agregar otra medida</button></div><div id="dimensionRows">${dimensionRows()}</div><p class="muted" id="preview"></p><div class="actions"><button>Guardar sección</button><button type="button" class="secondary" onclick="closeModal()">Cancelar</button></div></form>`);
+ let f=document.getElementById('f'),rate=sectionRate(p,s.type,currentMode);
+ if(i!==undefined && s.rate!==undefined && !s.mode)rate=Number(s.rate);
+ window.refreshDimensionRows=()=>{document.getElementById('dimensionRows').innerHTML=dimensionRows();update()};
+ window.addDimensionRow=()=>{dims.push({w:'',h:'',qty:1});refreshDimensionRows()};
+ window.removeDimensionRow=j=>{if(dims.length>1){dims.splice(j,1);refreshDimensionRows()}};
+ const readDims=()=>[...document.querySelectorAll('#dimensionRows .dimension-row')].map((row,idx)=>({...((dims[idx]&&dims[idx].wallId)?{wallId:dims[idx].wallId,label:dims[idx].label,bothSides:dims[idx].bothSides}:{}),w:Number(row.querySelector('.dim-w').value),h:Number(row.querySelector('.dim-h').value),qty:Number(row.querySelector('.dim-qty').value)}));
+ const update=()=>{let ds=readDims(),a=ds.reduce((sum,d)=>sum+d.w*d.h*d.qty,0),type=Number(f.elements.type.value),mode=f.elements.mode.value,liters=a*products[type].factor*1.1;rate=sectionRate(p,type,mode);document.getElementById('preview').textContent=`Modalidad: ${mode==='supply'?'Suministro y aplicación':'Solo mano de obra'} · Área total: ${a.toFixed(2)} m² · Precio: ${money(rate)}/m² · Subtotal: ${money(a*rate)} · Consumo aproximado: ${liters.toFixed(2)} L (2 manos + 10%) · Compra aproximada: ${planText(liters)}`};
+ f.oninput=update;document.getElementById('typ').onchange=update;document.getElementById('mode').onchange=update;update();
+ f.onsubmit=e=>{e.preventDefault();let d=new FormData(f),ds=readDims();if(ds.some(x=>!(x.w>0&&x.h>0&&x.qty>0)))return;let type=Number(d.get('type')),mode=d.get('mode'),rate=sectionRate(p,type,mode);let v={name:d.get('name'),type,mode,color:String(d.get('color')||'').trim(),dimensions:ds,rate};v.w=ds[0].w;v.h=ds[0].h;v.qty=ds[0].qty;v.sid=i===undefined?uid():(p.sections[i].sid||uid());if(i!==undefined&&p.sections[i].fromPlan)v.fromPlan=true;if(i===undefined)p.sections.push(v);else p.sections[i]=v;syncQuote(p);save();closeModal();render()}
+}
+function workersPanel(p){let ws=p.workers||[];let sum=ws.reduce((a,w)=>a+w.salary*w.days,0);return `<section class="no-print"><div class="row"><h2>Trabajadores</h2><button onclick="workerForm()">+ Agregar trabajador</button></div><p class="muted">Costo interno de mano de obra. No se suma automáticamente al precio de venta; se conserva como costo interno.</p>${ws.length?ws.map((w,i)=>`<div style="border-top:1px solid #dce3ed;padding:12px 0"><div class="row"><b>${esc(w.name)}</b><b>${money(w.salary*w.days)}</b></div><p class="muted">${money(w.salary)} por día · ${w.days} día(s)</p><div class="actions"><button class="secondary" onclick="workerForm(${i})">Editar</button><button class="danger" onclick="deleteWorker(${i})">Eliminar</button></div></div>`).join(''):'<p>Aún no hay trabajadores registrados.</p>'}<div class="row"><b>Total de salarios</b><span class="total">${money(sum)}</span></div></section>`}
+function workerForm(i){let p=project();p.workers = (p.workers !== undefined && p.workers !== null) ? p.workers : [];let w=p.workers[i]||{name:'',salary:'',days:1};show(`<h2>${i===undefined?'Agregar':'Editar'} trabajador</h2><form id="f"><label>Nombre o puesto</label><input name="name" required value="${esc(w.name)}" placeholder="Ej. Pintor 1"><label>Salario diario (MXN)</label><input name="salary" type="number" min="0" step="0.01" required value="${w.salary}"><label>Días de trabajo</label><input name="days" type="number" min="1" step="1" required value="${w.days}"><p id="workerPreview" class="muted"></p><div class="actions"><button>Guardar</button><button type="button" class="secondary" onclick="closeModal()">Cancelar</button></div></form>`);let f=document.getElementById('f');let update=()=>{document.getElementById('workerPreview').textContent='Costo estimado: '+money(Number(f.elements.salary.value)*Number(f.elements.days.value))};f.oninput=update;update();f.onsubmit=e=>{e.preventDefault();let d=new FormData(f),v={name:d.get('name'),salary:Number(d.get('salary')),days:Number(d.get('days'))};if(i===undefined)p.workers.push(v);else p.workers[i]=v;save();closeModal();render()}}
+function deleteWorker(i){if(confirm('¿Eliminar este trabajador del proyecto?')){project().workers.splice(i,1);save();render()}}
+
+const products=[{name:'Esmalte',factor:2/8,unit:'8 m²/L por mano',range:'Aprox. 8 m²/L por mano'},{name:'Vinílica',factor:2/10,unit:'10 m²/L por mano',range:'Aprox. 10 m²/L por mano'},{name:'Impermeabilizante',factor:1.5,unit:'1.5 L/m² para 2 manos',range:'Aprox. 1.2–1.5 L/m² a dos manos'}];
+function groupAreas(p){
+ const groups=new Map();
+ p.sections.forEach(s=>{
+  const color=String(s.color||'Sin especificar').trim()||'Sin especificar';
+  const key=JSON.stringify([Number(s.type),color.toLocaleLowerCase('es-MX')]);
+  if(!groups.has(key))groups.set(key,{type:Number(s.type),color,area:0});
+  groups.get(key).area+=area(s);const g=groups.get(key);g.destinations=Array.isArray(g.destinations)?g.destinations:[];groups.get(key).destinations.push({name:s.name,area:area(s)});
+ });
+ return [...groups.values()];
+}
+function groupLiters(g){return Math.ceil(g.area*products[g.type].factor*1.1*100)/100}
+function suggestionsPanel(p){const groups=groupAreas(p);return `<section class="no-print"><h2>Consumo aproximado de pintura</h2><p class="muted">El cálculo se separa por tipo y color, para no mezclar pinturas de distintos tonos. Se estima para dos manos, con 10% adicional para merma y retoques. Los rendimientos son aproximados.</p>${groups.length?groups.map(g=>{let liters=groupLiters(g);return `<div style="border-top:1px solid #dce3ed;padding:12px 0"><div class="row"><b>${types[g.type]} · ${esc(g.color)} · ${g.area.toFixed(2)} m²</b><b>${liters.toFixed(2)} L necesarios</b></div><p><b>Destinos:</b> ${g.destinations.map(d=>`${esc(d.name)} (${d.area.toFixed(2)} m²)`).join(' · ')}</p><p class="muted">Rendimiento de cálculo: ${products[g.type].range}.</p><p><b>Compra aproximada:</b> ${planText(liters)}</p><button class="secondary" onclick='materialForm(undefined,${g.type},${JSON.stringify(g.color)},${liters})'>Agregar esta pintura a materiales</button></div>`}).join(''):'<p>Agrega secciones para calcular la cantidad de pintura.</p>'}<p class="muted">Presentaciones consideradas: litros para cantidades menores de 4 L, galones de 3.78 L y cubetas de 19 L. Verifica el rendimiento y presentación del producto elegido.</p></section>`}
+function materialsPanel(p){let ms=p.materials||[];let sum=ms.reduce((a,m)=>a+m.qty*m.price,0);return `<section><div class="row"><h2>Materiales y pinturas</h2><button class="no-print" onclick="materialForm()">+ Agregar material</button></div><p class="muted">Los materiales y salarios se registran únicamente como costos internos para calcular la utilidad. No se agregan por separado al presupuesto del cliente; el suministro ya debe estar contemplado en la tarifa de suministro y aplicación.</p>${ms.length?ms.map((m,i)=>`<div style="border-top:1px solid #dce3ed;padding:12px 0"><div class="row"><b>${esc(m.name)}</b><b>${money(m.qty*m.price)}</b></div><p class="muted">${esc(m.type)}${m.brand?' · '+esc(m.brand):''} · ${m.qty} ${esc(m.unit)} × ${money(m.price)}</p><div class="actions no-print"><button class="secondary" onclick="materialForm(${i})">Editar</button><button class="danger" onclick="deleteMaterial(${i})">Eliminar</button></div></div>`).join(''):'<p>Aún no hay materiales registrados.</p>'}<div class="row"><b>Total de materiales</b><span class="total">${money(sum)}</span></div><p class="muted no-print">Materiales + salarios: ${money(sum+(p.workers||[]).reduce((a,w)=>a+w.salary*w.days,0))} (sin otros gastos).</p></section>`}
+function materialForm(i,preset,colorPreset,litersPreset){let p=project();p.materials = (p.materials !== undefined && p.materials !== null) ? p.materials : [];
+if(i===undefined && preset!==undefined){
+  const liters=Number(litersPreset)||0,paintColor=String(colorPreset||'Sin especificar'),plan=purchasePlan(liters);
+  const lines=[['Cubetas',plan.buckets],['Galones',plan.gallons],['Litros',plan.loose]].filter(x=>x[1]>0);
+  show(`<h2>Agregar pintura a materiales</h2><p class="muted">Cantidad sugerida para ${liters.toFixed(2)} L necesarios. 1 galón = 3.78 L y 1 cubeta = 19 L. Puedes ajustar las cantidades antes de guardar.</p><form id="f"><label>Nombre de la pintura</label><input name="name" required value="${esc(types[preset]+' - '+paintColor)}"><label>Tipo</label><input value="${esc(types[preset])}" disabled><label>Marca o producto (opcional)</label><input name="brand" value="${esc(paintColor==='Sin especificar'?'':paintColor)}" placeholder="Color / producto">${lines.map((line,j)=>`<div class="fields"><div><label>Cantidad de ${line[0].toLowerCase()}</label><input name="qty${j}" type="number" min="0" step="1" value="${line[1]}" required></div><div><label>Presentación</label><input value="${line[0]}" disabled></div><div><label>Costo por unidad (MXN)</label><input name="price${j}" type="number" min="0" step="0.01" value="0" required></div></div>`).join('')}<p class="muted">Se agregarán las presentaciones sugeridas como renglones separados en Materiales y pinturas. Ingresa el precio de cada envase.</p><div class="actions"><button>Agregar a materiales</button><button type="button" class="secondary" onclick="closeModal()">Cancelar</button></div></form>`);
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();let d=new FormData(e.target),name=d.get('name'),brand=d.get('brand');lines.forEach((line,j)=>{let qty=Number(d.get('qty'+j));if(qty>0)p.materials.push({name,type:types[preset],brand:brand?`${brand} · ${line[0]} de ${line[0]==='Cubetas'?'19 L':line[0]==='Galones'?'3.78 L':'1 L'}`:line[0],unit:line[0],qty,price:Number(d.get('price'+j))});});save();closeModal();render()};return;
+}
+let m=p.materials[i]||(preset!==undefined?{name:types[preset],type:types[preset],brand:'',unit:'Litros',qty:0,price:''}:{name:'',type:'Vinílica',brand:'',unit:'Litros',qty:1,price:''});let categories=['Esmalte','Vinílica','Impermeabilizante','Sellador','Resanador','Herramienta','Protección','Otro'];let units=['Litros','Cubetas','Galones','Piezas','Kilos','Metros','Paquetes','Botes','Rollos'];show(`<h2>${i===undefined?'Agregar':'Editar'} material</h2><form id="f"><label>Nombre del material</label><input name="name" required value="${esc(m.name)}" placeholder="Ej. Pintura blanca"><label>Tipo</label><select name="type">${categories.map(t=>`<option ${t===m.type?'selected':''}>${t}</option>`).join('')}</select><label>Marca o presentación (opcional)</label><input name="brand" value="${esc(m.brand)}" placeholder="Ej. Marca, cubeta de 19 L"><label>Unidad de compra</label><select name="unit">${units.map(t=>`<option ${t===m.unit?'selected':''}>${t}</option>`).join('')}</select><p class="muted">Referencia: 1 galón comercial = 3.78 L; cubeta = 19 L. Si compras otra presentación, registra su equivalencia en litros en el nombre o la marca.</p><div class="fields"><div><label>Cantidad</label><input name="qty" type="number" min="0.01" step="any" required value="${m.qty}"></div><div><label>Costo por unidad (MXN)</label><input name="price" type="number" min="0" step="0.01" required value="${m.price}"></div></div><p class="muted" id="matPreview"></p><div class="actions"><button>Guardar</button><button type="button" class="secondary" onclick="closeModal()">Cancelar</button></div></form>`);let f=document.getElementById('f');let update=()=>{document.getElementById('matPreview').textContent='Subtotal: '+money(Number(f.elements.qty.value)*Number(f.elements.price.value))};f.oninput=update;update();f.onsubmit=e=>{e.preventDefault();let d=new FormData(f),v={name:d.get('name'),type:d.get('type'),brand:d.get('brand'),unit:d.get('unit'),qty:Number(d.get('qty')),price:Number(d.get('price'))};if(i===undefined)p.materials.push(v);else p.materials[i]=v;save();closeModal();render()}}
+function deleteMaterial(i){if(confirm('¿Eliminar este material del proyecto?')){project().materials.splice(i,1);save();render()}}
+
+function defaultConcept(s,mode){
+ const name=s.name||'área de trabajo';
+ const hasSlab=Array.isArray(s.slabs)&&s.slabs.length>0;
+ if(s.type===2) return mode==='supply'?`Suministro y aplicación de impermeabilizante elastomérico en ${hasSlab?'losa / ':''}${name}, incluye limpieza y preparación de superficie, sellado de grietas, tratamiento de puntos críticos y aplicación de primario.`:`Aplicación de impermeabilizante elastomérico en ${hasSlab?'losa / ':''}${name}, incluye limpieza y preparación de superficie y sellado de grietas.`;
+ const paint=types[s.type].toLowerCase();
+ return mode==='supply'?`Suministro y aplicación de pintura ${paint} en ${name}, incluye preparación de superficie, limpieza y aplicación de dos manos de pintura.`:`Aplicación de pintura ${paint} en ${name}, incluye preparación de superficie y aplicación de dos manos de pintura.`;
+}
+function syncQuote(p){
+ if(!p)return;
+ p.sections.forEach(s=>{if(!s.sid)s.sid=uid()});
+ if(!p.quote)return;
+ const q=p.quote;
+ if(!q.linked){q.lines.forEach((l,i)=>{if(i<p.sections.length && l.mode && l.unit==='m²')l.sid=p.sections[i].sid});q.linked=true;}
+ const ids=new Set(p.sections.map(s=>s.sid));
+ q.lines=q.lines.filter(l=>!l.sid||ids.has(l.sid));
+ p.sections.forEach(s=>{
+  let l=q.lines.find(x=>x.sid===s.sid);
+  const mode=s.mode||'labor';const sig=JSON.stringify([s.name,s.type,s.color,s.dimensions||[s.w,s.h,s.qty],s.slabs||[],s.rate,mode]);
+  if(!l){if(s.quoteExcluded)return; q.lines.push({sid:s.sid,signature:sig,concept:defaultConcept(s,mode),unit:'m²',qty:Number(area(s).toFixed(2)),price:s.rate,mode});}
+  else if(l.signature!==sig){
+   if(l.signature){l.qty=Number(area(s).toFixed(2));l.mode=mode;l.price=s.rate;l.concept=defaultConcept(s,mode);}
+   l.signature=sig;
+  }
+ });
+}
+function openQuote(){
+ const p=project();
+ if(!p.quote){
+  p.quote={number:`P-${String(db.projects.indexOf(p)+1).padStart(3,'0')}`,date:p.date||new Date().toISOString().slice(0,10),client:p.client||'',address:p.address||'',tax:16,include:'Mano de obra, preparación de superficie, herramienta, equipo, transporte y limpieza general.',exclude:'',linked:true,lines:p.sections.map(s=>{if(!s.sid)s.sid=uid();let mode=s.mode||'labor';return {sid:s.sid,signature:JSON.stringify([s.name,s.type,s.color,s.dimensions||[s.w,s.h,s.qty],s.slabs||[],s.rate,mode]),concept:defaultConcept(s,mode),unit:'m²',qty:Number(area(s).toFixed(2)),price:s.rate,mode}})};
+ }
+ renderQuote();
+}
+function renderQuote(){
+ const p=project(),q=p.quote;syncQuote(p);save();
+ if(!q.view)q.view='grouped';
+ const detailedRows=()=>q.lines.map((l,i)=>`<tr><td>${i+1}</td><td><textarea data-i="${i}" data-k="concept" rows="4">${esc(l.concept)}</textarea><select data-i="${i}" data-k="mode"><option value="labor" ${l.mode==='labor'?'selected':''}>Solo mano de obra</option><option value="supply" ${l.mode==='supply'?'selected':''}>Suministro y aplicación</option></select></td><td><input data-i="${i}" data-k="unit" value="${esc(l.unit)}"></td><td><input data-i="${i}" data-k="qty" type="number" min="0" step="any" value="${l.qty}"></td><td><input data-i="${i}" data-k="price" type="number" min="0" step="0.01" value="${l.price}"></td><td class="amount">${money(l.qty*l.price)}</td><td class="no-print"><button class="danger" onclick="removeQuoteLine(${i})">×</button></td></tr>`).join('');
+ const groupedRows=()=>{const groups=new Map(),extras=[];q.lines.forEach((l,i)=>{const src=l.sid&&p.sections.find(s=>s.sid===l.sid);if(!src){extras.push({l,i});return;}const mode=l.mode||src.mode||'labor';const key=JSON.stringify([Number(src.type),mode]);if(!groups.has(key))groups.set(key,{type:Number(src.type),mode,qty:0,amount:0});const g=groups.get(key);g.qty+=Number(l.qty)||0;g.amount+=(Number(l.qty)||0)*(Number(l.price)||0);});let out=[...groups.values()].sort((a,b)=>a.type-b.type||a.mode.localeCompare(b.mode)).map((g,i)=>{const label=types[g.type]||'Trabajo';let title,description;if(g.type===2){title=g.mode==='supply'?'Suministro y aplicación de impermeabilizante':'Aplicación de impermeabilizante';description=g.mode==='supply'?', incluye limpieza, preparación de superficie, sellado de grietas y aplicación de primario.':', incluye limpieza y preparación de superficie.';}else if(g.mode==='supply'){title=`Suministro y aplicación de pintura ${label.toLowerCase()}`;description=', limpieza y aplicación de dos manos de pintura.';}else{title=`Aplicación de pintura ${label.toLowerCase()}`;description=', incluye preparación de superficie y aplicación de dos manos de pintura.';}return `<tr><td>${i+1}</td><td><b>${esc(title)}</b><br>${esc(description)}</td><td>m²</td><td>${g.qty.toFixed(2)}</td><td>${money(g.qty?g.amount/g.qty:0)}</td><td>${money(g.amount)}</td><td class="no-print"></td></tr>`;});extras.forEach(({l},j)=>out.push(`<tr><td>${out.length+1}</td><td>${esc(l.concept)}</td><td>${esc(l.unit)}</td><td>${Number(l.qty)||0}</td><td>${money(Number(l.price)||0)}</td><td>${money((Number(l.qty)||0)*(Number(l.price)||0))}</td><td class="no-print"></td></tr>`));return out.join('');};
+ const rows=q.view==='grouped'?groupedRows():detailedRows();
+ const subtotal=q.lines.reduce((a,l)=>a+l.qty*l.price,0),iva=subtotal*Number(q.tax)/100,totalv=subtotal+iva;
+ app.innerHTML=`<div class="no-print"><button class="secondary" onclick="render()">← Volver al proyecto</button></div><section id="quoteDoc"><div style="text-align:center"><h2 style="font-size:22px;margin-bottom:4px">JOSÉ HILARIÓN HUERTA SÁNCHEZ</h2><p>Trabajos de pintura, Barniz, Acabados Texturizados, Impermeabilizaciones y Mantenimiento en General.<br>Residencial y Comercial. Trabajos las 24 hrs.</p><p>Tel. 246 216 0708</p></div><div class="fields no-print"><div><label>Número de presupuesto</label><input id="qnumber" value="${esc(q.number)}"></div><div><label>Fecha</label><input id="qdate" type="date" value="${esc(q.date)}"></div><div><label>Nombre del cliente</label><input id="qclient" value="${esc(q.client)}"></div><div><label>Ubicación / dirección</label><input id="qaddress" value="${esc(q.address)}"></div></div><div class="print-only" style="display:none"><p><b>Presupuesto:</b> ${esc(q.number)} · ${esc(q.date)}</p><p><b>Cliente:</b> ${esc(q.client)} · ${esc(q.address)}</p></div><p><b>${esc(q.client||'CLIENTE')}</b><br>P R E S E N T E</p><p>Por este conducto me es grato saludarlo y a la vez remito a su apreciable consideración el siguiente presupuesto de los trabajos que se describen a continuación.</p><h2 style="text-align:center;letter-spacing:5px;margin:20px 0">P R E S U P U E S T O</h2><div class="no-print actions"><button class="${q.view==='grouped'?'':'secondary'}" onclick="setQuoteView('grouped')">Vista agrupada</button><button class="${q.view==='detailed'?'':'secondary'}" onclick="setQuoteView('detailed')">Vista detallada</button></div><p class="muted no-print">${q.view==='grouped'?'Las secciones se suman por tipo de pintura.':'Se muestran las secciones individuales para revisar y editar.'}</p><div class="table-wrap"><table style="width:100%;min-width:620px;border-collapse:collapse;font-size:13px"><thead><tr><th style="border:1px solid #999;padding:6px">CVE.</th><th style="border:1px solid #999;padding:6px">CONCEPTO</th><th style="border:1px solid #999;padding:6px">UNIDAD</th><th style="border:1px solid #999;padding:6px">CANTIDAD</th><th style="border:1px solid #999;padding:6px">P.U.</th><th style="border:1px solid #999;padding:6px">IMPORTE</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div><div class="no-print actions"><button class="secondary" onclick="addQuoteLine()">+ Agregar partida</button></div><div style="margin-left:auto;max-width:300px;margin-top:18px"><p>Subtotal: <b>${money(subtotal)}</b></p><div class="no-print"><label>IVA (%)</label><input id="qtax" type="number" min="0" max="100" step="0.01" value="${q.tax}"></div><p class="print-only" style="display:none">IVA (${q.tax}%): <b>${money(iva)}</b></p><p>IVA: <b>${money(iva)}</b></p><h2>Total: ${money(totalv)}</h2></div><div class="no-print"><label>Incluye</label><textarea id="qinclude" rows="3">${esc(q.include)}</textarea><label>Exclusiones / observaciones (opcional)</label><textarea id="qexclude" rows="2">${esc(q.exclude)}</textarea></div><p><b>Este presupuesto incluye:</b> ${esc(q.include)}</p>${q.exclude?`<p><b>No incluye / observaciones:</b> ${esc(q.exclude)}</p>`:''}<p>Sin más por el momento, se despide de usted su más seguro servidor.</p><p style="text-align:right">Tlaxcala, Tlax., a ${esc(q.date)}</p><p style="text-align:center;margin-top:28px">Atentamente,<br><br><b>José Hilarión Huerta Sánchez</b><br>Tel. 246 216 0708</p></section><div class="actions no-print"><button onclick="saveQuote()">Guardar presupuesto</button><button class="secondary" onclick="window.print()">Imprimir / Guardar PDF</button></div>`;
+ document.querySelectorAll('[data-i]').forEach(el=>{const update=()=>{let i=Number(el.dataset.i),k=el.dataset.k;q.lines[i][k]=['qty','price'].includes(k)?Number(el.value):el.value;save()};el.addEventListener('input',update);el.addEventListener('change',()=>{let i=Number(el.dataset.i),k=el.dataset.k;if(k==='mode'){let src=p.sections.find(s=>s.sid===q.lines[i].sid);if(src){q.lines[i].concept=defaultConcept(src,el.value);q.lines[i].price=sectionRate(p,src.type,el.value);}renderQuote()}else{update()}})});
+ ['qnumber','qdate','qclient','qaddress','qtax','qinclude','qexclude'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{let map={qnumber:'number',qdate:'date',qclient:'client',qaddress:'address',qtax:'tax',qinclude:'include',qexclude:'exclude'};q[map[id]]=id==='qtax'?Number(document.getElementById(id).value):document.getElementById(id).value;save();}));
+}
+function setQuoteView(view){const q=project().quote;q.view=view;save();renderQuote()}
+function saveQuote(showMsg=true){let p=project(),q=p.quote;['qnumber','qdate','qclient','qaddress','qtax','qinclude','qexclude'].forEach(id=>{let el=document.getElementById(id);if(!el)return;let k={qnumber:'number',qdate:'date',qclient:'client',qaddress:'address',qtax:'tax',qinclude:'include',qexclude:'exclude'}[id];q[k]=id==='qtax'?Number(el.value):el.value});save();if(showMsg){alert('Presupuesto guardado.');renderQuote()}}
+function addQuoteLine(){let p=project();p.quote.lines.push({concept:'Descripción del trabajo',unit:'servicio',qty:1,price:0,mode:'labor'});renderQuote()}
+function ensureQuote(p){if(p.quote)return; p.quote={number:`P-${String(db.projects.indexOf(p)+1).padStart(3,'0')}`,date:p.date||new Date().toISOString().slice(0,10),client:p.client||'',address:p.address||'',tax:16,include:'Mano de obra, preparación de superficie, herramienta, equipo, transporte y limpieza general.',exclude:'',linked:true,lines:[]};p.sections.forEach(s=>{s.quoteExcluded=true;if(!s.sid)s.sid=uid()});}
+function toggleSectionQuote(i){const p=project(),s=p.sections[i];ensureQuote(p);if(!s.sid)s.sid=uid();const at=p.quote.lines.findIndex(l=>l.sid===s.sid);if(at>=0){p.quote.lines.splice(at,1);s.quoteExcluded=true;}else{s.quoteExcluded=false;syncQuote(p);}save();render()}
+function removeQuoteLine(i){let p=project(),l=p.quote.lines[i];if(l.sid){let s=p.sections.find(s=>s.sid===l.sid);if(s)s.quoteExcluded=true;}p.quote.lines.splice(i,1);save();renderQuote()}
+function deleteProject(id){if(confirm('¿Eliminar este proyecto y todas sus secciones?')){db.projects=db.projects.filter(p=>p.id!==id);save();render()}}function deleteSection(i){if(confirm('¿Eliminar esta sección?')){project().sections.splice(i,1);syncQuote(project());save();render()}}
+
+/* =====================================================================
+   DIBUJANTE DE PLANOS Y MEDICIONES (Vértices enganchados + Aberturas)
+   ===================================================================== */
+let plannerState = {
+  view: 'plan', // 'plan' | 'elevation'
+  tool: 'select', // 'select' | 'wall' | 'room' | 'door' | 'window' | 'pan'
+  zoom: 50,
+  panX: 80,
+  panY: 80,
+  defaultSectionName: 'Sección plano 1',
+  selectedWallId: null,
+  selectedWallIds: [],
+  selectedSlabId: null,
+  boxSelect: null,
+  selectedOpeningId: null,
+  dragStart: null,
+  dragCurr: null,
+  snapTarget: null,
+  panOrigin: null,
+  draggingNodeId: null,
+  draggingWall: null,
+  draggingSlab: null,
+  draggingSlabVertex: null,
+  draggingSlabEdge: null,
+  draggingSkylight: null,
+  selectedSkylightId: null,
+  selectedSlabVertexIdx: null,
+  selectedSlabEdgeIdx: null,
+  slabDraftPoints: [],
+  draggingOpening: null,
+  elevCache: null,
+  history: [],
+  redoStack: [],
+  isDirty: false
+};
+
+function ensurePlan(p){
+  if(!p.plan || typeof p.plan !== 'object') p.plan = { nodes: [], walls: [], defaultSectionName: 'Sección plano 1' };
+  if(!Array.isArray(p.plan.nodes)) p.plan.nodes = [];
+  if(!Array.isArray(p.plan.walls)) p.plan.walls = [];
+  if(!Array.isArray(p.plan.slabs)) p.plan.slabs = [];
+  if(!p.plan.defaultSectionName) p.plan.defaultSectionName = 'Sección plano 1';
+
+  const nodeMap = new Map(p.plan.nodes.map(n=>[n.id,n]));
+  const findOrCreateNode = (x,y) => {
+    for(const n of p.plan.nodes){
+      if(Math.hypot(n.x-x, n.y-y) < 0.02) return n;
+    }
+    const n = { id: uid(), x: Number(x)||0, y: Number(y)||0 };
+    p.plan.nodes.push(n);
+    nodeMap.set(n.id, n);
+    return n;
+  };
+  p.plan.walls.forEach(w => {
+    if(!w.nodeA || !nodeMap.has(w.nodeA)){
+      const nA = findOrCreateNode((w.x1 == null ? 0 : w.x1), (w.y1 == null ? 0 : w.y1));
+      w.nodeA = nA.id;
+    }
+    if(!w.nodeB || !nodeMap.has(w.nodeB)){
+      const nB = findOrCreateNode((w.x2 == null ? 3 : w.x2), (w.y2 == null ? 0 : w.y2));
+      w.nodeB = nB.id;
+    }
+    w.openings = Array.isArray(w.openings) ? w.openings : [];
+    if(typeof w.bothSides !== 'boolean') w.bothSides = false;
+    if(!w.sectionName) w.sectionName = p.plan.defaultSectionName;
+  });
+  return p.plan;
+}
+
+function getNode(plan, id){ return plan.nodes.find(n => n.id === id) || null; }
+function wallEndpoints(plan, w){
+  const a = getNode(plan, w.nodeA) || { x: w.x1||0, y: w.y1||0 };
+  const b = getNode(plan, w.nodeB) || { x: w.x2||0, y: w.y2||0 };
+  return { a, b };
+}
+function wallLength(w, plan){
+  const p = plan || ensurePlan(project());
+  const { a, b } = wallEndpoints(p, w);
+  return Math.hypot(b.x - a.x, b.y - a.y);
+}
+function wallSideMultiplier(w){ return w && w.bothSides ? 2 : 1; }
+function wallGrossArea(w, plan){
+  return wallLength(w, plan) * (Number(w.h)||0) * wallSideMultiplier(w);
+}
+function openingEffectiveArea(w, o, plan){
+  if(o.exclude === false) return 0;
+  const len = wallLength(w, plan);
+  const h = Number(w.h)||0;
+  const ow = Math.max(0, Math.min(Number(o.w)||0, len));
+  const oh = Math.max(0, Math.min(Number(o.h)||0, h));
+  return ow * oh * wallSideMultiplier(w);
+}
+function wallOpeningsArea(w, plan){
+  return (w.openings||[]).reduce((sum,o)=>sum + openingEffectiveArea(w,o,plan), 0);
+}
+function wallNetArea(w, plan){
+  return Math.max(0, wallGrossArea(w, plan) - wallOpeningsArea(w, plan));
+}
+
+function openingsOverlap(a, b){
+  const a1 = Number(a.offset)||0, a2 = a1 + (Number(a.w)||0);
+  const b1 = Number(b.offset)||0, b2 = b1 + (Number(b.w)||0);
+  return Math.min(a2, b2) - Math.max(a1, b1) > 0.02;
+}
+
+function findNonOverlappingOffset(w, width, plan){
+  const len = Math.max(width + 0.2, wallLength(w, plan));
+  const ops = (w.openings||[]).slice().sort((a,b)=>(Number(a.offset)||0)-(Number(b.offset)||0));
+  let candidate = 0.25;
+  for(const o of ops){
+    const oStart = Number(o.offset)||0;
+    const oEnd = oStart + (Number(o.w)||0);
+    if(candidate + width + 0.15 <= oStart) break;
+    candidate = oEnd + 0.2;
+  }
+  return Math.max(0, Math.min(candidate, Math.max(0, len - width)));
+}
+
+
+function syncSlabMetricsFromPoints(sl){
+  if(!sl || !Array.isArray(sl.points) || sl.points.length < 3) return;
+  const xs = sl.points.map(pt=>Number(pt.x)||0), ys = sl.points.map(pt=>Number(pt.y)||0);
+  sl.w = Math.max(0.1, Number((Math.max(...xs) - Math.min(...xs)).toFixed(2)));
+  sl.d = Math.max(0.1, Number((Math.max(...ys) - Math.min(...ys)).toFixed(2)));
+}
+
+function addSlabVertexOnEdge(slabId, edgeIdx){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  const sl = (plan.slabs||[]).find(x=>x.id===slabId);
+  if(!sl) return;
+  const dims = ensureSlabDims(sl);
+  if(!Array.isArray(sl.points) || sl.points.length < 3){
+    sl.points = [{x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}];
+  }
+  const pts = sl.points;
+  const i = Math.max(0, Math.min(pts.length - 1, Number(edgeIdx) || 0));
+  const a = pts[i], b = pts[(i+1)%pts.length];
+  const mid = { x: snap((a.x + b.x)/2), y: snap((a.y + b.y)/2) };
+  pts.splice(i+1, 0, mid);
+  syncSlabMetricsFromPoints(sl);
+  plannerState.selectedSlabId = sl.id;
+  plannerState.selectedSlabVertexIdx = i+1;
+  plannerState.selectedSlabEdgeIdx = null;
+  save();
+  renderPlanner();
+}
+
+function removeSlabVertex(slabId, vIdx){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  const sl = (plan.slabs||[]).find(x=>x.id===slabId);
+  if(!sl || !Array.isArray(sl.points) || sl.points.length <= 3) return;
+  sl.points.splice(vIdx, 1);
+  syncSlabMetricsFromPoints(sl);
+  plannerState.selectedSlabVertexIdx = null;
+  save();
+  renderPlanner();
+}
+
+function ensureSlabDims(sl){
+  if(!sl) return { w: 0, d: 0 };
+  if(Number(sl.w) > 0 && Number(sl.d) > 0) return { w: Number(sl.w), d: Number(sl.d) };
+  const pts = sl.points || [];
+  if(pts.length >= 2){
+    const xs = pts.map(p=>Number(p.x)||0), ys = pts.map(p=>Number(p.y)||0);
+    const w = Math.max(0.1, Number((Math.max(...xs) - Math.min(...xs)).toFixed(2)));
+    const d = Math.max(0.1, Number((Math.max(...ys) - Math.min(...ys)).toFixed(2)));
+    sl.w = w; sl.d = d;
+    return { w, d };
+  }
+  sl.w = 5; sl.d = 4;
+  return { w: 5, d: 4 };
+}
+
+function setSlabDimensions(id, newW, newD){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  const sl = (plan.slabs||[]).find(x=>x.id===id);
+  if(!sl) return;
+  const dims = ensureSlabDims(sl);
+  const w = Math.max(0.1, Number(newW) || dims.w);
+  const d = Math.max(0.1, Number(newD) || dims.d);
+  sl.w = Number(w.toFixed(2));
+  sl.d = Number(d.toFixed(2));
+  const pts = sl.points || [];
+  if(pts.length >= 4){
+    const xs = pts.map(pt=>Number(pt.x)||0), ys = pts.map(pt=>Number(pt.y)||0);
+    const x1 = Math.min(...xs), y1 = Math.min(...ys);
+    sl.points = [
+      { x: x1, y: y1 },
+      { x: Number((x1 + sl.w).toFixed(2)), y: y1 },
+      { x: Number((x1 + sl.w).toFixed(2)), y: Number((y1 + sl.d).toFixed(2)) },
+      { x: x1, y: Number((y1 + sl.d).toFixed(2)) }
+    ];
+  }
+  save();
+  renderPlanner();
+}
+
+
+function setSlabEdgeLength(slabId, edgeIdx, newLenVal){
+  const newLen = Number(newLenVal);
+  if(!(newLen > 0.05)) return;
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  const sl = (plan.slabs||[]).find(x=>x.id===slabId);
+  if(!sl) return;
+  const dims = ensureSlabDims(sl);
+  if(!Array.isArray(sl.points) || sl.points.length < 3){
+    sl.points = [{x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}];
+  }
+  const pts = sl.points;
+  const i1 = Math.max(0, Math.min(pts.length - 1, Number(edgeIdx) || 0));
+  const i2 = (i1 + 1) % pts.length;
+  const a = pts[i1], b = pts[i2];
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const curLen = Math.hypot(dx, dy) || 1;
+  const ux = dx / curLen, uy = dy / curLen;
+  const deltaX = ux * newLen - dx;
+  const deltaY = uy * newLen - dy;
+  pts[i2] = { x: Number((b.x + deltaX).toFixed(2)), y: Number((b.y + deltaY).toFixed(2)) };
+  for(let k = 1; k < pts.length - 1; k++){
+    const idx = (i2 + k) % pts.length;
+    if(idx === i1) break;
+    pts[idx] = { x: Number((pts[idx].x + deltaX).toFixed(2)), y: Number((pts[idx].y + deltaY).toFixed(2)) };
+  }
+  syncSlabMetricsFromPoints(sl);
+  plannerState.selectedSlabId = sl.id;
+  plannerState.selectedWallId = null;
+  plannerState.selectedSlabEdgeIdx = i1;
+  save();
+  renderPlanner();
+}
+
+function finishSlabDraft(){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  const pts = plannerState.slabDraftPoints || [];
+  if(pts.length < 3){ alert('Dibuja al menos 3 vértices para cerrar la losa.'); return; }
+  const clean = pts.map(pt=>({ x: Number(pt.x), y: Number(pt.y) }));
+  const xs = clean.map(pt=>pt.x), ys = clean.map(pt=>pt.y);
+  const sw = Math.max(0.1, Number((Math.max(...xs)-Math.min(...xs)).toFixed(2)));
+  const sd = Math.max(0.1, Number((Math.max(...ys)-Math.min(...ys)).toFixed(2)));
+  const secName = (plan.defaultSectionName || plannerState.defaultSectionName || 'Impermeabilización de losa').trim() || 'Impermeabilización de losa';
+  plan.slabs = (plan.slabs !== undefined && plan.slabs !== null) ? plan.slabs : [];
+  const sl = {
+    id: uid(),
+    name: `Losa ${plan.slabs.length + 1}`,
+    sectionName: secName,
+    type: 2,
+    mode: 'supply',
+    color: 'Blanco',
+    w: sw,
+    d: sd,
+    points: clean
+  };
+  if(slabArea(sl) <= 0.05){ alert('La figura no tiene área suficiente.'); return; }
+  plan.slabs.push(sl);
+  plannerState.slabDraftPoints = [];
+  plannerState.tool = 'select';
+  plannerState.selectedSlabId = sl.id;
+  plannerState.selectedWallId = null;
+  save();
+  renderPlanner();
+}
+
+function undoSlabDraftPoint(){
+  if(Array.isArray(plannerState.slabDraftPoints) && plannerState.slabDraftPoints.length){
+    plannerState.slabDraftPoints.pop();
+    renderPlanner();
+  }
+}
+function cancelSlabDraft(){
+  plannerState.slabDraftPoints = [];
+  plannerState.dragStart = null;
+  plannerState.dragCurr = null;
+  plannerState.snapTarget = null;
+  renderPlanner();
+}
+
+function slabArea(sl){
+  return Math.max(0, slabGrossArea(sl) - slabSkylightsArea(sl));
+}
+function slabPerimeter(sl){
+  const pts = (sl && Array.isArray(sl.points)) ? sl.points : [];
+  if(pts.length < 3 && sl && Number(sl.w) > 0 && Number(sl.d) > 0) return 2 * (Number(sl.w) + Number(sl.d));
+  if(pts.length < 2) return 0;
+  let sum = 0;
+  for(let i=0; i<pts.length; i++){
+    const a = pts[i], b = pts[(i+1)%pts.length];
+    sum += Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  return sum;
+}
+function slabGrossArea(sl){
+  if(!sl) return 0;
+  const pts = Array.isArray(sl.points) ? sl.points : [];
+  if(pts.length >= 3){
+    let sum = 0;
+    for(let i=0; i<pts.length; i++){
+      const a = pts[i], b = pts[(i+1)%pts.length];
+      sum += (Number(a.x)||0) * (Number(b.y)||0) - (Number(b.x)||0) * (Number(a.y)||0);
+    }
+    const polyArea = Math.abs(sum) * 0.5;
+    if(polyArea > 0.001) return polyArea;
+  }
+  if(Number(sl.w) > 0 && Number(sl.d) > 0) return Number(sl.w) * Number(sl.d);
+  return Math.max(0, Number(sl.area)||0);
+}
+function slabSkylightsArea(sl){
+  if(!sl || !Array.isArray(sl.skylights)) return 0;
+  return sl.skylights.reduce((sum, sk) => {
+    if(sk.exclude === false) return sum;
+    return sum + Math.max(0, (Number(sk.w)||0) * (Number(sk.d)||0));
+  }, 0);
+}
+function addSkylight(slabId, cx, cy){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  const sl = (plan.slabs||[]).find(x=>x.id===slabId);
+  if(!sl) return;
+  sl.skylights = (sl.skylights !== undefined && sl.skylights !== null) ? sl.skylights : [];
+  const dims = ensureSlabDims(sl);
+  const pts = (sl.points && sl.points.length >= 3) ? sl.points : [
+    {x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}
+  ];
+  const centerX = (typeof cx === 'number') ? cx : pts.reduce((s,pt)=>s+pt.x,0)/pts.length;
+  const centerY = (typeof cy === 'number') ? cy : pts.reduce((s,pt)=>s+pt.y,0)/pts.length;
+  sl.skylights.push({ id: uid(), w: 1.0, d: 1.0, x: centerX, y: centerY, exclude: true });
+  save();
+  renderPlanner();
+}
+function updateSkylight(slabId, skId, field, value){
+  plannerState.isDirty = true;
+  const p = project(), plan = ensurePlan(p);
+  const sl = (plan.slabs||[]).find(x=>x.id===slabId);
+  if(!sl || !Array.isArray(sl.skylights)) return;
+  const sk = sl.skylights.find(x=>x.id===skId);
+  if(!sk) return;
+  sk[field] = value;
+  save();
+  renderPlanner();
+}
+function deleteSkylight(slabId, skId){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  const sl = (plan.slabs||[]).find(x=>x.id===slabId);
+  if(!sl || !Array.isArray(sl.skylights)) return;
+  sl.skylights = sl.skylights.filter(x=>x.id!==skId);
+  save();
+  renderPlanner();
+}
+function pointInPolygon(x, y, pts){
+  if(!pts || pts.length < 3) return false;
+  let inside = false;
+  for(let i=0, j=pts.length-1; i<pts.length; j=i++){
+    const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+    const intersect = ((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/((yj-yi)||1e-9)+xi);
+    if(intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function pruneUnusedNodes(plan){
+  const used = new Set();
+  plan.walls.forEach(w => { used.add(w.nodeA); used.add(w.nodeB); });
+  plan.nodes = plan.nodes.filter(n => used.has(n.id));
+}
+
+function syncPlanToSections(p){
+  if(!p) return;
+  const plan = ensurePlan(p);
+  const grouped = new Map();
+
+  plan.walls.forEach(w => {
+    const net = wallNetArea(w, plan);
+    const len = wallLength(w, plan);
+    const h = Number(w.h)||0;
+    const mult = wallSideMultiplier(w);
+    const effW = h > 0 ? Number((net / (h * mult)).toFixed(4)) : 0;
+    const secName = String(w.sectionName || plan.defaultSectionName || 'Muros del plano').trim() || 'Muros del plano';
+    const key = secName.toLocaleLowerCase('es-MX');
+    if(!grouped.has(key)){
+      grouped.set(key, {
+        name: secName,
+        type: Number((w.type == null ? 1 : w.type)),
+        mode: w.mode || 'supply',
+        color: String(w.color || '').trim(),
+        dims: []
+      });
+    }
+    const g = grouped.get(key);
+    if(len > 0 && h > 0){
+      g.dims.push({
+        wallId: w.id,
+        label: w.name || 'Muro',
+        w: effW,
+        h: h,
+        qty: mult,
+        bothSides: Boolean(w.bothSides),
+        grossLength: Number(len.toFixed(2)),
+        excludedArea: Number(wallOpeningsArea(w, plan).toFixed(2))
+      });
+    }
+  });
+
+  grouped.forEach(g => {
+    let sec = p.sections.find(s => s.name.toLocaleLowerCase('es-MX') === g.name.toLocaleLowerCase('es-MX'));
+    if(!sec){
+      sec = {
+        sid: uid(),
+        name: g.name,
+        type: g.type,
+        mode: g.mode,
+        color: g.color,
+        rate: sectionRate(p, g.type, g.mode),
+        dimensions: [],
+        fromPlan: true
+      };
+      p.sections.push(sec);
+    }
+    const manualDims = (Array.isArray(sec.dimensions) ? sec.dimensions : []).filter(d => !d.wallId);
+    const groupWallIds = new Set(g.dims.map(d => d.wallId));
+    p.sections.forEach(other => {
+      if(other !== sec && Array.isArray(other.dimensions)){
+        other.dimensions = other.dimensions.filter(d => !groupWallIds.has(d.wallId));
+      }
+    });
+    sec.dimensions = [...manualDims, ...g.dims];
+    sec.fromPlan = true;
+    if(sec.dimensions.length){
+      sec.w = sec.dimensions[0].w;
+      sec.h = sec.dimensions[0].h;
+      sec.qty = sec.dimensions[0].qty;
+    }
+    sec.rate = sectionRate(p, sec.type, sec.mode || 'labor');
+  });
+
+  const slabGrouped = new Map();
+  (plan.slabs || []).forEach(sl => {
+    const a = slabArea(sl);
+    if(!(a > 0)) return;
+    const sType = sl.type == null ? 2 : Number(sl.type);
+    const secName = String(sl.sectionName || plan.defaultSectionName || 'Impermeabilización de losa').trim() || 'Impermeabilización de losa';
+    const key = secName.toLocaleLowerCase('es-MX');
+    if(!slabGrouped.has(key)){
+      slabGrouped.set(key, {
+        name: secName,
+        type: sType,
+        mode: sl.mode || 'supply',
+        color: String(sl.color || '').trim(),
+        slabs: []
+      });
+    }
+    slabGrouped.get(key).slabs.push({
+      slabId: sl.id,
+      name: sl.name || 'Losa',
+      area: Number(a.toFixed(2)),
+      perimeter: Number(slabPerimeter(sl).toFixed(2))
+    });
+  });
+
+  slabGrouped.forEach(g => {
+    let sec = p.sections.find(s => s.name.toLocaleLowerCase('es-MX') === g.name.toLocaleLowerCase('es-MX'));
+    if(!sec){
+      sec = {
+        sid: uid(),
+        name: g.name,
+        type: g.type,
+        mode: g.mode,
+        color: g.color,
+        rate: sectionRate(p, g.type, g.mode),
+        dimensions: [],
+        slabs: [],
+        fromPlan: true
+      };
+      p.sections.push(sec);
+    }
+    const manualSlabs = (Array.isArray(sec.slabs) ? sec.slabs : []).filter(item => !item.slabId);
+    const groupSlabIds = new Set(g.slabs.map(item => item.slabId));
+    p.sections.forEach(other => {
+      if(other !== sec && Array.isArray(other.slabs)){
+        other.slabs = other.slabs.filter(item => !groupSlabIds.has(item.slabId));
+      }
+    });
+    sec.slabs = [...manualSlabs, ...g.slabs];
+    sec.type = g.type;
+    sec.fromPlan = true;
+    sec.rate = sectionRate(p, g.type, sec.mode || 'supply');
+  });
+
+  p.sections.forEach(s => {
+    const sKey = String(s.name || '').trim().toLocaleLowerCase('es-MX');
+    const secWalls = plan.walls.filter(w => String(w.sectionName || plan.defaultSectionName || 'Muros del plano').trim().toLocaleLowerCase('es-MX') === sKey);
+    const secSlabs = (plan.slabs || []).filter(sl => String(sl.sectionName || plan.defaultSectionName || 'Impermeabilización de losa').trim().toLocaleLowerCase('es-MX') === sKey);
+    if (secWalls.length || secSlabs.length) {
+      const nodeIds = new Set();
+      secWalls.forEach(w => { nodeIds.add(w.nodeA); nodeIds.add(w.nodeB); });
+      const secNodes = plan.nodes.filter(n => nodeIds.has(n.id));
+      s.savedPlan = {
+        nodes: JSON.parse(JSON.stringify(secNodes)),
+        walls: JSON.parse(JSON.stringify(secWalls)),
+        slabs: JSON.parse(JSON.stringify(secSlabs)),
+        defaultSectionName: s.name
+      };
+    }
+  });
+
+  p.sections = p.sections.filter(s => !(s.fromPlan && (!s.dimensions || s.dimensions.length === 0) && (!s.slabs || s.slabs.length === 0)));
+  syncQuote(p);
+  save();
+}
+
+function openSectionPlan(i){
+  const p = project(); if(!p) return;
+  const s = p.sections[i]; if(!s) return;
+  const plan = ensurePlan(p);
+  snapshotPlanState();
+  if(s.savedPlan){
+    plan.nodes = JSON.parse(JSON.stringify(s.savedPlan.nodes || []));
+    plan.walls = JSON.parse(JSON.stringify(s.savedPlan.walls || []));
+    plan.slabs = JSON.parse(JSON.stringify(s.savedPlan.slabs || []));
+  } else {
+    const sKey = String(s.name || '').trim().toLocaleLowerCase('es-MX');
+    const secWalls = (plan.walls || []).filter(w => String(w.sectionName || plan.defaultSectionName || '').trim().toLocaleLowerCase('es-MX') === sKey);
+    const secSlabs = (plan.slabs || []).filter(sl => String(sl.sectionName || plan.defaultSectionName || '').trim().toLocaleLowerCase('es-MX') === sKey);
+    const nodeIds = new Set();
+    secWalls.forEach(w => { nodeIds.add(w.nodeA); nodeIds.add(w.nodeB); });
+    plan.nodes = (plan.nodes || []).filter(n => nodeIds.has(n.id));
+    plan.walls = secWalls;
+    plan.slabs = secSlabs;
+  }
+  plan.defaultSectionName = s.name || (s.savedPlan && s.savedPlan.defaultSectionName) || 'Sección plano 1';
+  plannerState.defaultSectionName = plan.defaultSectionName;
+  plannerState.selectedWallId = (plan.walls[0] ? plan.walls[0].id : null) || null;
+  plannerState.selectedSlabId = (!plannerState.selectedWallId && (plan.slabs[0] ? plan.slabs[0].id : null)) || null;
+  plannerState.selectedOpeningId = null;
+  plannerState.view = 'plan';
+  plannerState.isDirty = false;
+  save();
+  renderPlanner();
+}
+
+
+function snapshotPlanState(){
+  plannerState.isDirty = true;
+  const p = project(); if(!p) return;
+  const plan = ensurePlan(p);
+  const snapObj = {
+    nodes: JSON.parse(JSON.stringify(plan.nodes || [])),
+    walls: JSON.parse(JSON.stringify(plan.walls || [])),
+    slabs: JSON.parse(JSON.stringify(plan.slabs || [])),
+    defaultSectionName: plan.defaultSectionName || plannerState.defaultSectionName || 'Sección plano 1',
+    selectedWallId: plannerState.selectedWallId,
+    selectedSlabId: plannerState.selectedSlabId,
+    selectedOpeningId: plannerState.selectedOpeningId
+  };
+  plannerState.history = (plannerState.history !== undefined && plannerState.history !== null) ? plannerState.history : [];
+  const last = plannerState.history[plannerState.history.length - 1];
+  const serialized = JSON.stringify(snapObj);
+  if(last !== serialized){
+    plannerState.history.push(serialized);
+    if(plannerState.history.length > 40) plannerState.history.shift();
+    plannerState.redoStack = [];
+  }
+}
+
+function undoPlanAction(){
+  const p = project(); if(!p) return;
+  const hist = plannerState.history || [];
+  if(!hist.length) return;
+  const plan = ensurePlan(p);
+  const currentSnap = JSON.stringify({
+    nodes: plan.nodes || [],
+    walls: plan.walls || [],
+    slabs: plan.slabs || [],
+    defaultSectionName: plan.defaultSectionName || plannerState.defaultSectionName || 'Sección plano 1',
+    selectedWallId: plannerState.selectedWallId,
+    selectedSlabId: plannerState.selectedSlabId,
+    selectedOpeningId: plannerState.selectedOpeningId
+  });
+  plannerState.redoStack = (plannerState.redoStack !== undefined && plannerState.redoStack !== null) ? plannerState.redoStack : [];
+  plannerState.redoStack.push(currentSnap);
+  const prev = JSON.parse(hist.pop());
+  plan.nodes = prev.nodes || [];
+  plan.walls = prev.walls || [];
+  plan.slabs = prev.slabs || [];
+  plan.defaultSectionName = prev.defaultSectionName || 'Sección plano 1';
+  plannerState.defaultSectionName = plan.defaultSectionName;
+  plannerState.selectedWallId = prev.selectedWallId || null;
+  plannerState.selectedSlabId = prev.selectedSlabId || null;
+  plannerState.selectedOpeningId = prev.selectedOpeningId || null;
+  syncPlanToSections(p);
+  renderPlanner();
+}
+
+function redoPlanAction(){
+  const p = project(); if(!p) return;
+  const redo = plannerState.redoStack || [];
+  if(!redo.length) return;
+  const plan = ensurePlan(p);
+  const currentSnap = JSON.stringify({
+    nodes: plan.nodes || [],
+    walls: plan.walls || [],
+    slabs: plan.slabs || [],
+    defaultSectionName: plan.defaultSectionName || plannerState.defaultSectionName || 'Sección plano 1',
+    selectedWallId: plannerState.selectedWallId,
+    selectedSlabId: plannerState.selectedSlabId,
+    selectedOpeningId: plannerState.selectedOpeningId
+  });
+  plannerState.history = (plannerState.history !== undefined && plannerState.history !== null) ? plannerState.history : [];
+  plannerState.history.push(currentSnap);
+  const next = JSON.parse(redo.pop());
+  plan.nodes = next.nodes || [];
+  plan.walls = next.walls || [];
+  plan.slabs = next.slabs || [];
+  plan.defaultSectionName = next.defaultSectionName || 'Sección plano 1';
+  plannerState.defaultSectionName = plan.defaultSectionName;
+  plannerState.selectedWallId = next.selectedWallId || null;
+  plannerState.selectedSlabId = next.selectedSlabId || null;
+  plannerState.selectedOpeningId = next.selectedOpeningId || null;
+  syncPlanToSections(p);
+  renderPlanner();
+}
+
+
+function openSendPlanModal(returnAfterSave=false){
+  const p = project(); if(!p) return;
+  const plan = ensurePlan(p);
+  const wallGroups = new Map();
+  plan.walls.forEach(w => {
+    const secName = String(w.sectionName || plan.defaultSectionName || 'Muros del plano').trim() || 'Muros del plano';
+    const key = 'wall:' + secName.toLocaleLowerCase('es-MX');
+    if(!wallGroups.has(key)) wallGroups.set(key, { kind:'wall', name:secName, area:0, count:0, type:Number((w.type == null ? 1 : w.type)), mode:w.mode||'supply', color:w.color||'' });
+    const g = wallGroups.get(key);
+    g.area += wallNetArea(w, plan);
+    g.count += 1;
+  });
+  const slabGroups = new Map();
+  (plan.slabs||[]).forEach(sl => {
+    const secName = String(sl.sectionName || plan.defaultSectionName || 'Impermeabilización de losa').trim() || 'Impermeabilización de losa';
+    const key = 'slab:' + secName.toLocaleLowerCase('es-MX');
+    const sType = sl.type == null ? 2 : Number(sl.type);
+    if(!slabGroups.has(key)) slabGroups.set(key, { kind:'slab', name:secName, area:0, count:0, type:sType, mode:sl.mode||'supply', color:sl.color||'' });
+    const g = slabGroups.get(key);
+    g.area += slabArea(sl);
+    g.count += 1;
+  });
+  const items = [...wallGroups.values(), ...slabGroups.values()].filter(g => g.area > 0);
+  if(!items.length){
+    alert('No hay muros ni losas con área para enviar al presupuesto.');
+    return;
+  }
+  const existingNames = [...new Set(p.sections.map(s=>s.name))];
+  show(`<h2>Guardar plano en el presupuesto</h2>
+    <p class="muted">Revisa las secciones que se crearán o actualizarán. Nada se modifica en el presupuesto hasta que confirmes.</p>
+    <form id="sendPlanForm">
+      ${items.map((g,i)=>`
+        <div class="price-card">
+          <div class="row">
+            <b>${g.kind==='slab'?'Losas':'Muros'} (${g.count}) · ${g.area.toFixed(2)} m²</b>
+            <span class="badge">${types[g.type]}</span>
+          </div>
+          <label>Sección destino</label>
+          <input name="sec${i}" list="sendSecList" required value="${esc(g.name)}">
+        </div>
+      `).join('')}
+      <datalist id="sendSecList">${existingNames.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      <div class="actions">
+        <button type="submit">Confirmar y enviar</button>
+        <button type="button" class="secondary" onclick="closeModal()">Cancelar</button>
+      </div>
+    </form>`);
+  document.getElementById('sendPlanForm').onsubmit = e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    items.forEach((g,i)=>{
+      const targetName = String(fd.get('sec'+i)||g.name).trim() || g.name;
+      if(g.kind==='wall'){
+        plan.walls.forEach(w=>{
+          const cur = String(w.sectionName || plan.defaultSectionName || 'Muros del plano').trim() || 'Muros del plano';
+          if(cur.toLocaleLowerCase('es-MX') === g.name.toLocaleLowerCase('es-MX')) w.sectionName = targetName;
+        });
+      } else {
+        (plan.slabs||[]).forEach(sl=>{
+          const cur = String(sl.sectionName || plan.defaultSectionName || 'Impermeabilización de losa').trim() || 'Impermeabilización de losa';
+          if(cur.toLocaleLowerCase('es-MX') === g.name.toLocaleLowerCase('es-MX')) sl.sectionName = targetName;
+        });
+      }
+    });
+    syncPlanToSections(p);
+    plannerState.isDirty = false;
+    closeModal();
+    if(returnAfterSave){
+      render();
+    } else {
+      renderPlanner();
+    }
+  };
+}
+
+function resetPlannerCanvas(){
+  const p = project(); if(!p) return;
+  const plan = ensurePlan(p);
+  plan.nodes = [];
+  plan.walls = [];
+  plan.slabs = [];
+  plan.defaultSectionName = 'Sección plano 1';
+  plannerState.defaultSectionName = 'Sección plano 1';
+  plannerState.selectedWallId = null;
+  plannerState.selectedWallIds = [];
+  plannerState.boxSelect = null;
+  plannerState.selectedSlabId = null;
+  plannerState.selectedOpeningId = null;
+  plannerState.dragStart = null;
+  plannerState.dragCurr = null;
+  plannerState.snapTarget = null;
+  plannerState.slabDraftPoints = [];
+  plannerState.history = [];
+  plannerState.redoStack = [];
+  plannerState.isDirty = false;
+  save();
+}
+
+function backToBudgetFromPlanner(){
+  const p = project();
+  if(!p){ render(); return; }
+  const plan = ensurePlan(p);
+  const hasContent = (plan.walls && plan.walls.length > 0) || (plan.slabs && plan.slabs.length > 0);
+  if(!hasContent || !plannerState.isDirty){
+    render();
+    return;
+  }
+  const wantSave = confirm('Tienes cambios sin guardar en el plano.\n\n• Aceptar: Guardar cambios en el presupuesto y regresar.\n• Cancelar: Descartar los cambios y dejar el plano como estaba antes.');
+  if(wantSave){
+    openSendPlanModal(true);
+  } else {
+    resetPlannerCanvas();
+    render();
+  }
+}
+
+function openPlanner(){
+  const p = project(); if(!p) return;
+  resetPlannerCanvas();
+  plannerState.view = 'plan';
+  renderPlanner();
+}
+
+function setPlanSectionName(val){
+  const p = project(); if(!p) return;
+  const plan = ensurePlan(p);
+  const name = String(val || '').trim() || 'Sección plano 1';
+  plan.defaultSectionName = name;
+  plannerState.defaultSectionName = name;
+  save();
+}
+
+function applyPlanSectionNameToAll(){
+  const p = project(); if(!p) return;
+  const plan = ensurePlan(p);
+  const name = String(plan.defaultSectionName || plannerState.defaultSectionName || '').trim() || 'Sección plano 1';
+  plan.defaultSectionName = name;
+  plan.walls.forEach(w => { w.sectionName = name; });
+  syncPlanToSections(p);
+  renderPlanner();
+}
+
+function clearPlan(){
+  const p = project(); if(!p) return;
+  if(!confirm('¿Limpiar todo el plano? Se eliminarán sus muros, vértices y aberturas, pero las secciones ya guardadas en el presupuesto se conservan.')) return;
+  snapshotPlanState();
+  const plan = ensurePlan(p);
+  plan.nodes = [];
+  plan.walls = [];
+  plan.slabs = [];
+  plannerState.selectedWallId = null;
+  plannerState.selectedWallIds = [];
+  plannerState.boxSelect = null;
+  plannerState.selectedSlabId = null;
+  plannerState.selectedOpeningId = null;
+  plannerState.dragStart = null;
+  plannerState.dragCurr = null;
+  plannerState.snapTarget = null;
+  save();
+  renderPlanner();
+}
+
+function renderPlanner(){
+  const p = project(); if(!p) return;
+  const plan = ensurePlan(p);
+  const sel = plan.walls.find(w => w.id === plannerState.selectedWallId) || null;
+  const selSlab = (plan.slabs||[]).find(sl => sl.id === plannerState.selectedSlabId) || null;
+  const totalNet = plan.walls.reduce((sum,w)=>sum+wallNetArea(w,plan), 0);
+  const totalGross = plan.walls.reduce((sum,w)=>sum+wallGrossArea(w,plan), 0);
+  const totalSlabs = (plan.slabs||[]).reduce((sum,sl)=>sum+slabArea(sl), 0);
+  const sectionNames = [...new Set(p.sections.map(s=>s.name))];
+
+  app.innerHTML = `<div class="planner-wrap">
+    <div class="row no-print" style="margin-bottom:10px">
+      <div>
+        <button class="secondary" onclick="backToBudgetFromPlanner()">← Regresar al presupuesto</button>
+        <span class="badge" style="margin-left:8px">${esc(p.name)}</span>
+      </div>
+    </div>
+
+    <div class="planner-section-bar no-print">
+      <div>
+        <label>Etiqueta por defecto al dibujar (solo nuevos trazos)</label>
+        <input id="planSectionNameInput" list="planSecList" value="${esc(plan.defaultSectionName || plannerState.defaultSectionName)}" placeholder="Ej. Fachada, Sala, Barda..." onchange="setPlanSectionName(this.value)">
+        <datalist id="planSecList">${sectionNames.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      </div>
+      <div class="actions" style="align-items:flex-end;margin:0">
+        <button type="button" onclick="openSendPlanModal()">Guardar plano</button>
+        <button type="button" class="danger" onclick="clearPlan()">Limpiar plano</button>
+      </div>
+    </div>
+
+    <div class="actions no-print" style="margin:0 0 10px 0">
+      <button class="${plannerState.view==='plan'?'active':'secondary'}" onclick="setPlannerView('plan')">Vista de planta</button>
+      <button class="${plannerState.view==='elevation'?'active':'secondary'}" onclick="setPlannerView('elevation')">Vista de alzado</button>
+    </div>
+
+    ${plannerState.view==='plan' ? `
+    <div class="planner-toolbar no-print">
+      <div class="actions" style="margin:0;gap:6px;flex-wrap:wrap">
+        <span class="tag" style="align-self:center;margin-right:2px">Navegar:</span>
+        <button class="${plannerState.tool==='select'?'active':'secondary'}" onclick="setPlannerTool('select')">Seleccionar / Mover</button>
+        <button class="${plannerState.tool==='pan'?'active':'secondary'}" onclick="setPlannerTool('pan')">Desplazar</button>
+        <button type="button" class="secondary" onclick="undoPlanAction()" ${(plannerState.history||[]).length===0?'disabled':''} title="Revertir última acción">↩ Revertir</button>
+        <button type="button" class="secondary" onclick="redoPlanAction()" ${(plannerState.redoStack||[]).length===0?'disabled':''} title="Rehacer acción">↪ Rehacer</button>
+        <span class="tag" style="align-self:center;margin:0 2px 0 8px">Dibujar:</span>
+        <button class="${plannerState.tool==='wall'?'active':'secondary'}" onclick="setPlannerTool('wall')">+ Muro</button>
+        <button class="${plannerState.tool==='room'?'active':'secondary'}" onclick="setPlannerTool('room')">+ Habitación</button>
+        <button class="${plannerState.tool==='door'?'active':'secondary'}" onclick="setPlannerTool('door')">+ Puerta</button>
+        <button class="${plannerState.tool==='window'?'active':'secondary'}" onclick="setPlannerTool('window')">+ Ventana</button>
+        <button class="${plannerState.tool==='slab'?'active':'secondary'}" onclick="setPlannerTool('slab')">+ Losa (rect.)</button>
+        <button class="${plannerState.tool==='slabPoly'?'active':'secondary'}" onclick="plannerState.slabDraftPoints=[];setPlannerTool('slabPoly')">+ Losa por líneas</button>
+        <button class="${plannerState.tool==='skylight'?'active':'secondary'}" onclick="setPlannerTool('skylight')">+ Tragaluz</button>
+        <span class="tag" style="align-self:center;margin:0 2px 0 8px">Plantillas:</span>
+        <button class="secondary" onclick="addQuickRoom()">Habitación 4×3 m</button>
+        <button class="secondary" onclick="addQuickSlab()">Losa 5×4 m</button>
+      </div>
+    </div>` : `
+    <div class="planner-toolbar no-print">
+      <span class="muted">Arrastra puertas o ventanas directamente en el alzado para moverlas sin encimarlas.</span>
+      <button onclick="openSendPlanModal()" style="margin-left:auto">Guardar plano</button>
+    </div>`}
+
+    ${plannerState.tool==='slabPoly' ? `
+    <div class="planner-toolbar no-print" style="background:#f0fdfa;border-color:#0f766e">
+      <span class="muted"><b>Losa por líneas:</b> haz clic para agregar vértices (${(plannerState.slabDraftPoints||[]).length} puntos). Haz clic cerca del primer punto o pulsa <b>Cerrar losa</b>.</span>
+      <button type="button" class="secondary" onclick="undoSlabDraftPoint()" ${(plannerState.slabDraftPoints||[]).length===0?'disabled':''}>Deshacer línea</button>
+      <button type="button" onclick="finishSlabDraft()" ${(plannerState.slabDraftPoints||[]).length<3?'disabled':''}>Cerrar losa</button>
+      <button type="button" class="secondary" onclick="cancelSlabDraft()">Cancelar</button>
+    </div>` : ''}
+    <div class="planner-layout">
+      <div class="canvas-box">
+        <canvas id="planCanvas" width="900" height="540"></canvas>
+        <div class="canvas-zoom">
+          <button type="button" onclick="zoomPlanner(1.2)" title="Acercar">+</button>
+          <button type="button" onclick="zoomPlanner(0.83)" title="Alejar">−</button>
+          <button type="button" onclick="resetPlannerView()" title="Centrar">Centrar</button>
+        </div>
+        <div class="canvas-hud" id="plannerHud">
+          ${plannerState.view==='plan'
+            ? `Planta · Escala: ${Math.round(plannerState.zoom)} px/m · Muros: ${totalNet.toFixed(2)} m² · Losas: ${totalSlabs.toFixed(2)} m² · Secciones: ${p.sections.length}`
+            : `Alzado · ${sel ? esc(sel.name)+' ('+wallLength(sel,plan).toFixed(2)+' × '+Number(sel.h).toFixed(2)+' m)' : 'Sin muro seleccionado'}`}
+        </div>
+      </div>
+
+      <div class="inspector">
+        ${(() => {
+          const selWalls = getSelectedWalls(plan);
+          if(selWalls.length > 1) return renderMultiInspector(p, plan, selWalls);
+          if(selWalls.length === 1) return renderInspector(p, plan, selWalls[0]);
+          return selSlab ? '' : `<h3>Sin elemento seleccionado</h3><p class="muted">Haz clic en uno o varios muros para seleccionarlos, o mantén clic y arrastra para seleccionar con un recuadro.</p>`;
+        })()}
+        ${sel && selSlab ? '<hr style="border:0;border-top:1px solid #dce3ed;margin:14px 0">' : ''}
+        ${selSlab ? renderSlabInspector(p, plan, selSlab) : ''}
+        <hr style="border:0;border-top:1px solid #dce3ed;margin:14px 0">
+        <h3>Muros en el plano (${plan.walls.length})</h3>
+        <div style="max-height:170px;overflow-y:auto">
+          ${plan.walls.length ? plan.walls.map(w => `
+            <div class="wall-list-item ${isWallSelected(w.id)?'selected':''}" onclick="toggleWallSelection('${w.id}');renderPlanner()">
+              <div>
+                <b>${esc(w.name)}</b>${w.bothSides?' <span class="badge">2 caras</span>':''}<br>
+                <span class="muted">${esc(w.sectionName||'Sin sección')} · ${wallLength(w,plan).toFixed(2)} × ${Number(w.h).toFixed(2)} m</span>
+              </div>
+              <b>${wallNetArea(w,plan).toFixed(2)} m²</b>
+            </div>
+          `).join('') : '<p class="muted">Aún no hay muros dibujados.</p>'}
+        </div>
+        <hr style="border:0;border-top:1px solid #dce3ed;margin:12px 0">
+        <h3>Losas en el plano (${(plan.slabs||[]).length})</h3>
+        <div style="max-height:150px;overflow-y:auto">
+          ${(plan.slabs||[]).length ? plan.slabs.map(sl => `
+            <div class="slab-list-item ${sl.id===plannerState.selectedSlabId?'selected':''}" onclick="selectSlab('${sl.id}')">
+              <div>
+                <b>${esc(sl.name)}</b> <span class="badge">${types[sl.type==null?2:Number(sl.type)]}</span><br>
+                <span class="muted">${esc(sl.sectionName||'Sin sección')} · ${ensureSlabDims(sl).w.toFixed(2)} × ${ensureSlabDims(sl).d.toFixed(2)} m</span>
+              </div>
+              <b>${slabArea(sl).toFixed(2)} m²</b>
+            </div>
+          `).join('') : '<p class="muted">Aún no hay losas dibujadas.</p>'}
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  setupPlannerCanvas();
+  drawPlanner();
+}
+
+
+function getSelectedWalls(plan){
+  const ids = Array.isArray(plannerState.selectedWallIds) && plannerState.selectedWallIds.length
+    ? plannerState.selectedWallIds
+    : (plannerState.selectedWallId ? [plannerState.selectedWallId] : []);
+  return plan.walls.filter(w => ids.includes(w.id));
+}
+function isWallSelected(id){
+  if(Array.isArray(plannerState.selectedWallIds) && plannerState.selectedWallIds.includes(id)) return true;
+  return plannerState.selectedWallId === id;
+}
+function clearWallSelection(){
+  plannerState.selectedWallId = null;
+  plannerState.selectedWallIds = [];
+}
+function toggleWallSelection(id){
+  plannerState.selectedWallIds = Array.isArray(plannerState.selectedWallIds) ? [...plannerState.selectedWallIds] : [];
+  const idx = plannerState.selectedWallIds.indexOf(id);
+  if(idx >= 0){
+    plannerState.selectedWallIds.splice(idx, 1);
+  } else {
+    plannerState.selectedWallIds.push(id);
+  }
+  plannerState.selectedWallId = plannerState.selectedWallIds.length ? plannerState.selectedWallIds[plannerState.selectedWallIds.length - 1] : null;
+  plannerState.selectedSlabId = null;
+  plannerState.selectedOpeningId = null;
+}
+function updateSelectedWallsField(field, value){
+  plannerState.isDirty = true;
+  const p = project(), plan = ensurePlan(p);
+  const walls = getSelectedWalls(plan);
+  if(!walls.length) return;
+  walls.forEach(w => { w[field] = value; });
+  save();
+  renderPlanner();
+}
+function deleteSelectedWalls(){
+  const p = project(), plan = ensurePlan(p);
+  const walls = getSelectedWalls(plan);
+  if(!walls.length) return;
+  if(!confirm(`¿Eliminar los ${walls.length} muros seleccionados del plano?`)) return;
+  snapshotPlanState();
+  const ids = new Set(walls.map(w => w.id));
+  plan.walls = plan.walls.filter(w => !ids.has(w.id));
+  pruneUnusedNodes(plan);
+  clearWallSelection();
+  plannerState.selectedOpeningId = null;
+  save();
+  renderPlanner();
+}
+function selectAllWalls(){
+  const p = project(), plan = ensurePlan(p);
+  plannerState.selectedWallIds = plan.walls.map(w => w.id);
+  plannerState.selectedWallId = plannerState.selectedWallIds[0] || null;
+  plannerState.selectedSlabId = null;
+  renderPlanner();
+}
+function renderMultiInspector(p, plan, walls){
+  const totalNet = walls.reduce((s,w)=>s+wallNetArea(w,plan), 0);
+  const totalGross = walls.reduce((s,w)=>s+wallGrossArea(w,plan), 0);
+  const first = walls[0];
+  return `
+    <div class="row" style="margin-bottom:6px">
+      <h3>${walls.length} muros seleccionados</h3>
+      <span class="badge">${totalNet.toFixed(2)} m² neto</span>
+    </div>
+    <p class="muted" style="margin:0 0 8px">Área bruta total: ${totalGross.toFixed(2)} m² · Los cambios se aplicarán a todos los muros seleccionados.</p>
+
+    <label>Altura para todos (m)</label>
+    <input type="number" min="0.1" step="0.05" value="${Number(first.h).toFixed(2)}" onchange="updateSelectedWallsField('h',Number(this.value))">
+
+    <div class="fields">
+      <div>
+        <label>Tipo de pintura</label>
+        <select onchange="updateSelectedWallsField('type',Number(this.value))">
+          ${types.map((t,i)=>`<option value="${i}" ${Number(first.type)===i?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label>Modalidad</label>
+        <select onchange="updateSelectedWallsField('mode',this.value)">
+          <option value="labor" ${first.mode==='labor'?'selected':''}>Mano de obra</option>
+          <option value="supply" ${first.mode==='supply'?'selected':''}>Suministro + aplic.</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Color de pintura</label>
+    <input value="${esc(first.color||'')}" placeholder="Ej. Blanco ostión" onchange="updateSelectedWallsField('color',this.value)">
+
+    <label style="font-weight:600;display:flex;align-items:center;gap:8px;margin-top:10px">
+      <input type="checkbox" style="width:auto" ${walls.every(w=>w.bothSides)?'checked':''} onchange="updateSelectedWallsField('bothSides',this.checked)">
+      Pintar ambas caras del muro (×2) para todos
+    </label>
+
+    <div class="actions" style="margin-top:12px">
+      <button type="button" class="secondary" onclick="selectAllWalls()">Seleccionar todos</button>
+      <button type="button" class="secondary" onclick="clearWallSelection();renderPlanner()">Limpiar selección</button>
+      <button type="button" class="danger" onclick="deleteSelectedWalls()">Eliminar (${walls.length})</button>
+    </div>
+  `;
+}
+
+function renderInspector(p, plan, w){
+  const len = wallLength(w, plan);
+  const gross = wallGrossArea(w, plan);
+  const excl = wallOpeningsArea(w, plan);
+  const net = wallNetArea(w, plan);
+  const sectionNames = [...new Set(p.sections.map(s=>s.name))];
+  const ops = w.openings || [];
+
+  return `
+    <div class="row" style="margin-bottom:6px">
+      <h3>${esc(w.name)}</h3>
+      <span class="badge">${net.toFixed(2)} m² neto</span>
+    </div>
+    <p class="muted" style="margin:0 0 8px">Bruto: ${gross.toFixed(2)} m² · Descuento: −${excl.toFixed(2)} m²${w.bothSides?' · Ambas caras (×2)':''}</p>
+
+    <label>Nombre del muro</label>
+    <input value="${esc(w.name)}" onchange="updateWallField('${w.id}','name',this.value)">
+
+    <div class="fields">
+      <div>
+        <label>Largo (m)</label>
+        <input type="number" min="0.1" step="0.05" value="${len.toFixed(2)}" onchange="setWallLength('${w.id}',this.value)">
+      </div>
+      <div>
+        <label>Alto (m)</label>
+        <input type="number" min="0.1" step="0.05" value="${Number(w.h).toFixed(2)}" onchange="updateWallField('${w.id}','h',Number(this.value))">
+      </div>
+    </div>
+
+    <label style="font-weight:600;display:flex;align-items:center;gap:8px;margin-top:10px">
+      <input type="checkbox" style="width:auto" ${w.bothSides?'checked':''} onchange="updateWallField('${w.id}','bothSides',this.checked)">
+      Pintar ambas caras del muro (×2)
+    </label>
+
+    <label>Sección destino (al enviar)</label>
+    <input list="secList" value="${esc(w.sectionName||'')}" placeholder="Ej. Sala, Fachada..." onchange="updateWallField('${w.id}','sectionName',this.value)">
+    <datalist id="secList">${sectionNames.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+
+    <div class="fields">
+      <div>
+        <label>Tipo de pintura</label>
+        <select onchange="updateWallField('${w.id}','type',Number(this.value))">
+          ${types.map((t,i)=>`<option value="${i}" ${Number(w.type)===i?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label>Modalidad</label>
+        <select onchange="updateWallField('${w.id}','mode',this.value)">
+          <option value="labor" ${w.mode==='labor'?'selected':''}>Mano de obra</option>
+          <option value="supply" ${w.mode==='supply'?'selected':''}>Suministro + aplic.</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Color de pintura</label>
+    <input value="${esc(w.color||'')}" placeholder="Ej. Blanco ostión" onchange="updateWallField('${w.id}','color',this.value)">
+
+    <div class="actions" style="margin-top:10px">
+      <button type="button" class="secondary" onclick="addOpening('${w.id}','door')">+ Puerta</button>
+      <button type="button" class="secondary" onclick="addOpening('${w.id}','window')">+ Ventana</button>
+      <button type="button" class="danger" onclick="deleteWall('${w.id}')">Eliminar muro</button>
+    </div>
+
+    ${ops.length ? `<div style="margin-top:10px">
+      <b>Puertas y ventanas (${ops.length})</b>
+      ${ops.map((o,idx)=>{
+        const overlap = ops.some((other,j)=>j!==idx && openingsOverlap(o,other));
+        return `
+        <div class="opening-item ${o.id===plannerState.selectedOpeningId?'selected':''}" onclick="selectOpening('${o.id}')">
+          <div class="row">
+            <b>${o.kind==='door'?'Puerta':'Ventana'} ${idx+1} ${overlap?'<span class="badge warn">Encimada</span>':''}</b>
+            <button type="button" class="danger" style="padding:2px 7px;font-size:12px" onclick="event.stopPropagation();deleteOpening('${w.id}','${o.id}')">×</button>
+          </div>
+          <div class="fields" style="margin-top:4px" onclick="event.stopPropagation()">
+            <div><label>Ancho (m)</label><input type="number" min="0.1" step="0.05" value="${o.w}" oninput="updateOpeningLive('${w.id}','${o.id}','w',this.value)" onchange="updateOpening('${w.id}','${o.id}','w',Number(this.value))"></div>
+            <div><label>Alto (m)</label><input type="number" min="0.1" step="0.05" value="${o.h}" oninput="updateOpeningLive('${w.id}','${o.id}','h',this.value)" onchange="updateOpening('${w.id}','${o.id}','h',Number(this.value))"></div>
+            <div><label>Posición (m)</label><input type="number" min="0" step="0.05" value="${Number(o.offset||0).toFixed(2)}" oninput="updateOpeningLive('${w.id}','${o.id}','offset',this.value)" onchange="updateOpening('${w.id}','${o.id}','offset',Number(this.value))"></div>
+            <div><label>Antepecho (m)</label><input type="number" min="0" step="0.05" value="${Number(o.sill||0).toFixed(2)}" oninput="updateOpeningLive('${w.id}','${o.id}','sill',this.value)" onchange="updateOpening('${w.id}','${o.id}','sill',Number(this.value))"></div>
+          </div>
+          <label style="font-weight:400;display:flex;align-items:center;gap:6px;margin-top:6px" onclick="event.stopPropagation()">
+            <input type="checkbox" style="width:auto" ${o.exclude!==false?'checked':''} onchange="updateOpening('${w.id}','${o.id}','exclude',this.checked)">
+            Restar área (−${openingEffectiveArea(w,o,plan).toFixed(2)} m²)
+          </label>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+  `;
+}
+
+function setPlannerView(v){ plannerState.view = v; renderPlanner(); }
+function setPlannerTool(t){ plannerState.tool = t; renderPlanner(); }
+function selectWall(id){ plannerState.selectedWallId = id; plannerState.selectedWallIds = id ? [id] : []; plannerState.selectedOpeningId = null; renderPlanner(); }
+function selectOpening(id){ plannerState.selectedOpeningId = id; renderPlanner(); }
+function zoomPlanner(factor){ plannerState.zoom = Math.max(15, Math.min(200, plannerState.zoom * factor)); drawPlanner(); }
+function resetPlannerView(){ plannerState.zoom = 50; plannerState.panX = 80; plannerState.panY = 80; drawPlanner(); }
+function syncAndNotify(){
+  const p = project();
+  syncPlanToSections(p);
+  const hud = document.getElementById('plannerHud');
+  const totalAreas = p.sections.reduce((a,s)=>a+area(s),0);
+  if(hud) hud.textContent = `Sincronizado · ${p.sections.length} sección(es) · Área total: ${totalAreas.toFixed(2)} m² · Total: ${money(total(p))}`;
+  renderPlanner();
+}
+
+function updateWallField(id, field, value){
+  plannerState.isDirty = true;
+  const p = project(), plan = ensurePlan(p), w = plan.walls.find(x=>x.id===id);
+  if(!w) return;
+  w[field] = value;
+  save();
+  renderPlanner();
+}
+
+function setWallLength(id, newLenVal){
+  plannerState.isDirty = true;
+  const newLen = Number(newLenVal);
+  if(!(newLen > 0)) return;
+  const p = project(), plan = ensurePlan(p), w = plan.walls.find(x=>x.id===id);
+  if(!w) return;
+  const { a, b } = wallEndpoints(plan, w);
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const curLen = Math.hypot(dx, dy) || 1;
+  const ux = dx / curLen, uy = dy / curLen;
+
+  const isHoriz = Math.abs(dx) >= Math.abs(dy);
+  let anchor, moving, dirX = ux, dirY = uy;
+
+  if(isHoriz){
+    if(b.x >= a.x){ anchor = a; moving = b; }
+    else { anchor = b; moving = a; dirX = -ux; dirY = -uy; }
+  } else {
+    if(b.y >= a.y){ anchor = a; moving = b; }
+    else { anchor = b; moving = a; dirX = -ux; dirY = -uy; }
+  }
+
+  moving.x = snap(anchor.x + dirX * newLen);
+  moving.y = snap(anchor.y + dirY * newLen);
+
+  save();
+  renderPlanner();
+}
+
+function addOpening(wallId, kind){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p), w = plan.walls.find(x=>x.id===wallId);
+  if(!w) return;
+  w.openings = (w.openings !== undefined && w.openings !== null) ? w.openings : [];
+  const ow = kind==='door' ? 0.90 : 1.20;
+  const oh = kind==='door' ? 2.10 : 1.20;
+  const op = {
+    id: uid(),
+    kind,
+    w: ow,
+    h: oh,
+    offset: findNonOverlappingOffset(w, ow, plan),
+    sill: kind==='door' ? 0 : 0.90,
+    exclude: true
+  };
+  w.openings.push(op);
+  plannerState.selectedWallId = w.id;
+  plannerState.selectedOpeningId = op.id;
+  save();
+  renderPlanner();
+}
+function updateOpeningLive(wallId, opId, field, rawValue){
+  plannerState.isDirty = true;
+  const p = project(), plan = ensurePlan(p), w = plan.walls.find(x=>x.id===wallId);
+  if(!w || !w.openings) return;
+  const o = w.openings.find(x=>x.id===opId);
+  if(!o) return;
+  if(rawValue === '' || rawValue === '.' || rawValue === '-') return;
+  const num = Number(rawValue);
+  if(Number.isNaN(num)) return;
+  o[field] = num;
+  const len = wallLength(w, plan);
+  if(field === 'offset'){
+    o.offset = Math.max(0, Math.min(num, Math.max(0, len - (Number(o.w)||0))));
+  }
+  save();
+  drawPlanner();
+}
+function updateOpening(wallId, opId, field, value){
+  plannerState.isDirty = true;
+  const p = project(), plan = ensurePlan(p), w = plan.walls.find(x=>x.id===wallId);
+  if(!w || !w.openings) return;
+  const o = w.openings.find(x=>x.id===opId);
+  if(!o) return;
+  const num = Number(value);
+  if(field === 'w' || field === 'h'){
+    o[field] = Math.max(0.1, Number.isFinite(num) ? num : 0.1);
+  } else if(field === 'offset' || field === 'sill'){
+    o[field] = Math.max(0, Number.isFinite(num) ? num : 0);
+  } else {
+    o[field] = value;
+  }
+  const len = wallLength(w, plan);
+  o.offset = Math.max(0, Math.min(Number(o.offset)||0, Math.max(0, len - (Number(o.w)||0))));
+  save();
+  renderPlanner();
+}
+function deleteOpening(wallId, opId){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p), w = plan.walls.find(x=>x.id===wallId);
+  if(!w || !w.openings) return;
+  w.openings = w.openings.filter(x=>x.id!==opId);
+  if(plannerState.selectedOpeningId === opId) plannerState.selectedOpeningId = null;
+  save();
+  renderPlanner();
+}
+function deleteWall(id){
+  if(!confirm('¿Eliminar este muro del plano? Se actualizarán las secciones.')) return;
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  plan.walls = plan.walls.filter(w=>w.id!==id);
+  pruneUnusedNodes(plan);
+  plannerState.selectedWallId = (plan.walls[0] ? plan.walls[0].id : null) || null;
+  plannerState.selectedOpeningId = null;
+  save();
+  renderPlanner();
+}
+
+function selectSlab(id){ plannerState.selectedSlabId = id; plannerState.selectedWallId = null; renderPlanner(); }
+function getSlabPoints(sl){
+  if(Array.isArray(sl.points) && sl.points.length >= 3) return sl.points;
+  const dims = ensureSlabDims(sl);
+  const x = Number(sl.x) || 1, y = Number(sl.y) || 1;
+  sl.points = [
+    {x, y},
+    {x: Number((x + dims.w).toFixed(2)), y},
+    {x: Number((x + dims.w).toFixed(2)), y: Number((y + dims.d).toFixed(2))},
+    {x, y: Number((y + dims.d).toFixed(2))}
+  ];
+  return sl.points;
+}
+
+function renderSlabInspector(p, plan, sl){
+  const dims = ensureSlabDims(sl);
+  const pts = getSlabPoints(sl);
+  const a = slabArea(sl), grossA = slabGrossArea(sl), exclA = slabSkylightsArea(sl), per = slabPerimeter(sl);
+  const sks = Array.isArray(sl.skylights) ? sl.skylights : [];
+  const sectionNames = [...new Set(p.sections.map(s=>s.name))];
+  return `
+    <div class="row" style="margin-bottom:6px">
+      <h3>${esc(sl.name)}</h3>
+      <span class="badge">${a.toFixed(2)} m²</span>
+    </div>
+    <p class="muted" style="margin:0 0 8px">Bruto: ${grossA.toFixed(2)} m² · Descuento tragaluz: −${exclA.toFixed(2)} m² · Perímetro: ${per.toFixed(2)} m</p>
+
+    <label>Nombre de la losa</label>
+    <input value="${esc(sl.name)}" onchange="updateSlabField('${sl.id}','name',this.value)">
+
+    <div class="fields">
+      <div>
+        <label>Largo (m)</label>
+        <input id="slabW_${sl.id}" type="number" min="0.1" step="0.05" value="${dims.w.toFixed(2)}" onchange="setSlabDimensions('${sl.id}', this.value, document.getElementById('slabD_${sl.id}').value)">
+      </div>
+      <div>
+        <label>Ancho (m)</label>
+        <input id="slabD_${sl.id}" type="number" min="0.1" step="0.05" value="${dims.d.toFixed(2)}" onchange="setSlabDimensions('${sl.id}', document.getElementById('slabW_${sl.id}').value, this.value)">
+      </div>
+    </div>
+
+    <label>Sección destino (al enviar)</label>
+    <input list="secList" value="${esc(sl.sectionName||'')}" onchange="updateSlabField('${sl.id}','sectionName',this.value)">
+
+    <div class="fields">
+      <div>
+        <label>Tipo</label>
+        <select onchange="updateSlabField('${sl.id}','type',Number(this.value))">
+          ${types.map((t,i)=>`<option value="${i}" ${(sl.type==null?2:Number(sl.type))===i?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label>Modalidad</label>
+        <select onchange="updateSlabField('${sl.id}','mode',this.value)">
+          <option value="supply" ${sl.mode==='supply'?'selected':''}>Suministro + aplic.</option>
+          <option value="labor" ${sl.mode==='labor'?'selected':''}>Mano de obra</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Color / acabado</label>
+    <input value="${esc(sl.color||'')}" placeholder="Ej. Blanco térmico" onchange="updateSlabField('${sl.id}','color',this.value)">
+
+    <div class="actions" style="margin-top:10px">
+      <button type="button" class="secondary" onclick="addSkylight('${sl.id}')">+ Tragaluz</button>
+      <button type="button" class="secondary" onclick="addSlabVertexOnEdge('${sl.id}', ${(plannerState.selectedSlabEdgeIdx == null ? 0 : plannerState.selectedSlabEdgeIdx)})">+ Vértice en arista</button>
+      <button type="button" class="danger" onclick="deleteSlab('${sl.id}')">Eliminar losa</button>
+    </div>
+
+    ${plannerState.selectedSlabEdgeIdx != null && pts[plannerState.selectedSlabEdgeIdx] ? (() => {
+      const ei = plannerState.selectedSlabEdgeIdx;
+      const p1 = pts[ei], p2 = pts[(ei+1)%pts.length];
+      const eLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      return `<div class="opening-item selected" style="margin-top:10px">
+        <b>Arista seleccionada (${ei+1})</b>
+        <div class="fields" style="margin-top:4px;grid-template-columns:1fr">
+          <div>
+            <label>Largo (m)</label>
+            <input type="number" min="0.1" step="0.05" value="${eLen.toFixed(2)}" onchange="setSlabEdgeLength('${sl.id}',${ei},this.value)">
+          </div>
+        </div>
+      </div>`;
+    })() : ''}
+
+    ${sks.length ? `<div style="margin-top:10px">
+      <b>Tragaluces / espacios descontados (${sks.length})</b>
+      ${sks.map((sk, idx) => `
+        <div class="opening-item">
+          <div class="row">
+            <b>Tragaluz ${idx+1}</b>
+            <button type="button" class="danger" style="padding:2px 7px;font-size:12px" onclick="deleteSkylight('${sl.id}','${sk.id}')">×</button>
+          </div>
+          <div class="fields" style="margin-top:4px">
+            <div><label>Largo (m)</label><input type="number" min="0.1" step="0.05" value="${Number(sk.w||0)}" onchange="updateSkylight('${sl.id}','${sk.id}','w',Number(this.value))"></div>
+            <div><label>Ancho (m)</label><input type="number" min="0.1" step="0.05" value="${Number(sk.d||0)}" onchange="updateSkylight('${sl.id}','${sk.id}','d',Number(this.value))"></div>
+          </div>
+          <label style="font-weight:400;display:flex;align-items:center;gap:6px;margin-top:6px">
+            <input type="checkbox" style="width:auto" ${sk.exclude!==false?'checked':''} onchange="updateSkylight('${sl.id}','${sk.id}','exclude',this.checked)">
+            Restar área (−${((Number(sk.w)||0)*(Number(sk.d)||0)).toFixed(2)} m²)
+          </label>
+        </div>
+      `).join('')}
+    </div>` : ''}
+
+    <div style="margin-top:12px">
+      <b>Aristas de la losa (${pts.length})</b>
+      ${pts.map((pt, idx) => {
+        const nxt = pts[(idx+1)%pts.length];
+        const edgeLen = Math.hypot(nxt.x - pt.x, nxt.y - pt.y);
+        const isEdgeSel = plannerState.selectedSlabEdgeIdx === idx;
+        return `<div class="opening-item ${isEdgeSel?'selected':''}" style="cursor:pointer" onclick="plannerState.selectedSlabId='${sl.id}';plannerState.selectedSlabEdgeIdx=${idx};plannerState.selectedSlabVertexIdx=null;renderPlanner()">
+          <div class="row" style="margin-bottom:4px">
+            <span><b>Arista ${idx+1}</b></span>
+            <button type="button" class="secondary" style="padding:2px 7px;font-size:11px" onclick="event.stopPropagation();addSlabVertexOnEdge('${sl.id}',${idx})">+ Vértice</button>
+          </div>
+          <div class="fields" style="margin:0;grid-template-columns:1fr" onclick="event.stopPropagation()">
+            <div><label style="margin:0 0 2px">Largo (m)</label><input type="number" min="0.1" step="0.05" value="${edgeLen.toFixed(2)}" onchange="setSlabEdgeLength('${sl.id}',${idx},this.value)"></div>
+          </div>
+        </div>`;
+      }).join('')}
+      <b style="display:block;margin-top:8px">Vértices (${pts.length})</b>
+      ${pts.map((pt, idx) => {
+        const isVSel = plannerState.selectedSlabVertexIdx === idx;
+        return `<div class="opening-item ${isVSel?'selected':''}" style="cursor:pointer" onclick="plannerState.selectedSlabId='${sl.id}';plannerState.selectedSlabVertexIdx=${idx};plannerState.selectedSlabEdgeIdx=null;renderPlanner()">
+          <div class="row">
+            <span>V${idx+1}: (${Number(pt.x).toFixed(1)}, ${Number(pt.y).toFixed(1)}) m</span>
+            ${pts.length > 3 ? `<button type="button" class="danger" style="padding:2px 7px;font-size:11px" onclick="event.stopPropagation();removeSlabVertex('${sl.id}',${idx})">×</button>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+function updateSlabField(id, field, value){
+  plannerState.isDirty = true;
+  const p = project(), plan = ensurePlan(p), sl = (plan.slabs||[]).find(x=>x.id===id);
+  if(!sl) return;
+  sl[field] = value;
+  save();
+  renderPlanner();
+}
+function deleteSlab(id){
+  if(!confirm('¿Eliminar esta losa del plano?')) return;
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  plan.slabs = (plan.slabs||[]).filter(x=>x.id!==id);
+  if(plannerState.selectedSlabId === id) plannerState.selectedSlabId = null;
+  save();
+  renderPlanner();
+}
+
+function createSlabFromLoop(){
+  const p = project(), plan = ensurePlan(p);
+  if(!plan.walls.length){ alert('Primero dibuja muros cerrados o usa + Losa / Losa rápida.'); return; }
+  const adj = new Map();
+  plan.walls.forEach(w => {
+    if(!adj.has(w.nodeA)) adj.set(w.nodeA, []);
+    if(!adj.has(w.nodeB)) adj.set(w.nodeB, []);
+    adj.get(w.nodeA).push(w.nodeB);
+    adj.get(w.nodeB).push(w.nodeA);
+  });
+  const visited = new Set();
+  const loops = [];
+  for(const n of plan.nodes){
+    if(visited.has(n.id)) continue;
+    const comp = [];
+    const stack = [n.id];
+    visited.add(n.id);
+    while(stack.length){
+      const cur = stack.pop();
+      comp.push(cur);
+      for(const nxt of (adj.get(cur)||[])){
+        if(!visited.has(nxt)){ visited.add(nxt); stack.push(nxt); }
+      }
+    }
+    if(comp.length >= 3 && comp.every(id => (adj.get(id)||[]).length >= 2)){
+      const pts = comp.map(id => getNode(plan, id)).filter(Boolean);
+      const cx = pts.reduce((s,pt)=>s+pt.x,0)/pts.length;
+      const cy = pts.reduce((s,pt)=>s+pt.y,0)/pts.length;
+      pts.sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
+      loops.push(pts.map(pt=>({x:pt.x,y:pt.y})));
+    }
+  }
+  if(!loops.length){
+    alert('No se detectó un contorno cerrado de 3 o más vértices. Une los muros hasta cerrar el perímetro.');
+    return;
+  }
+  plan.slabs = (plan.slabs !== undefined && plan.slabs !== null) ? plan.slabs : [];
+  const secName = (plan.defaultSectionName || plannerState.defaultSectionName || 'Impermeabilización de losa').trim() || 'Impermeabilización de losa';
+  let added = 0;
+  loops.forEach(pts => {
+    const xs = pts.map(pt=>pt.x), ys = pts.map(pt=>pt.y);
+    const sw = Math.max(0.1, Number((Math.max(...xs)-Math.min(...xs)).toFixed(2)));
+    const sd = Math.max(0.1, Number((Math.max(...ys)-Math.min(...ys)).toFixed(2)));
+    const sl = {
+      id: uid(),
+      name: `Losa ${plan.slabs.length + 1}`,
+      sectionName: secName,
+      type: 2,
+      mode: 'supply',
+      color: 'Blanco',
+      w: sw,
+      d: sd,
+      points: pts
+    };
+    if(slabArea(sl) > 0.05){
+      plan.slabs.push(sl);
+      plannerState.selectedSlabId = sl.id;
+      plannerState.selectedWallId = null;
+      added++;
+    }
+  });
+  if(!added){ alert('El contorno cerrado no tiene área suficiente para rellenar.'); return; }
+  syncPlanToSections(p);
+  renderPlanner();
+}
+
+function addQuickSlab(){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  plan.slabs = (plan.slabs !== undefined && plan.slabs !== null) ? plan.slabs : [];
+  const idx = plan.slabs.length;
+  const x = 1 + (idx % 3) * 0.6, y = 1 + (idx % 3) * 0.6, w = 5, d = 4;
+  const secName = (plan.defaultSectionName || plannerState.defaultSectionName || 'Impermeabilización de losa').trim() || 'Impermeabilización de losa';
+  const sl = {
+    id: uid(),
+    name: `Losa ${idx+1}`,
+    sectionName: secName,
+    type: 2,
+    mode: 'supply',
+    color: 'Blanco',
+    w,
+    d,
+    points: [{x,y},{x:x+w,y},{x:x+w,y:y+d},{x,y:y+d}]
+  };
+  plan.slabs.push(sl);
+  plannerState.selectedSlabId = sl.id;
+  plannerState.selectedWallId = null;
+  save();
+  renderPlanner();
+}
+
+function addQuickRoom(){
+  snapshotPlanState();
+  const p = project(), plan = ensurePlan(p);
+  const idx = plan.walls.length;
+  const x = 1 + (idx % 3) * 0.5, y = 1 + (idx % 3) * 0.5;
+  const w = 4, d = 3, h = 2.8;
+  const secName = (plan.defaultSectionName || plannerState.defaultSectionName || 'Sección plano 1').trim() || 'Sección plano 1';
+  const nTL = { id: uid(), x, y };
+  const nTR = { id: uid(), x: x+w, y };
+  const nBR = { id: uid(), x: x+w, y: y+d };
+  const nBL = { id: uid(), x, y: y+d };
+  plan.nodes.push(nTL, nTR, nBR, nBL);
+  [
+    { a:nTL, b:nTR, name:'Muro Norte' },
+    { a:nTR, b:nBR, name:'Muro Este' },
+    { a:nBR, b:nBL, name:'Muro Sur' },
+    { a:nBL, b:nTL, name:'Muro Oeste' }
+  ].forEach(item=>{
+    plan.walls.push({
+      id: uid(), name: item.name, sectionName: secName,
+      nodeA: item.a.id, nodeB: item.b.id,
+      h, type: 1, mode: 'supply', color: 'Blanco', bothSides: false, openings: []
+    });
+  });
+  plannerState.selectedWallId = plan.walls[plan.walls.length-1].id;
+  save();
+  renderPlanner();
+}
+
+function screenToWorld(sx, sy){ return { x: (sx - plannerState.panX)/plannerState.zoom, y: (sy - plannerState.panY)/plannerState.zoom }; }
+function worldToScreen(wx, wy){ return { x: wx * plannerState.zoom + plannerState.panX, y: wy * plannerState.zoom + plannerState.panY }; }
+function snap(v){ return Math.round(v * 10) / 10; }
+function findSnapNode(plan, x, y, excludeNodeId){
+  for(const n of plan.nodes){
+    if(n.id === excludeNodeId) continue;
+    if(Math.hypot(n.x - x, n.y - y) <= 0.35) return n;
+  }
+  return null;
+}
+function distToSegment(px, py, x1, y1, x2, y2){
+  const dx = x2 - x1, dy = y2 - y1, l2 = dx*dx + dy*dy;
+  if(l2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1)*dx + (py - y1)*dy) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t*dx), py - (y1 + t*dy));
+}
+
+function setupPlannerCanvas(){
+  const canvas = document.getElementById('planCanvas');
+  if(!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cssW = Math.max(300, Math.floor(rect.width));
+  const cssH = Math.max(300, Math.floor(rect.height));
+  canvas.width = Math.floor(cssW * dpr);
+  canvas.height = Math.floor(cssH * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  plannerState.canvasW = cssW;
+  plannerState.canvasH = cssH;
+
+  const getPos = e => {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+
+  canvas.onwheel = e => {
+    e.preventDefault();
+    zoomPlanner(e.deltaY < 0 ? 1.12 : 0.89);
+  };
+
+  canvas.onpointerdown = e => {
+    try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+    const pos = getPos(e);
+    const p = project(), plan = ensurePlan(p);
+
+    if(plannerState.view === 'elevation'){
+      const w = plan.walls.find(x=>x.id===plannerState.selectedWallId);
+      const cache = plannerState.elevCache;
+      if(w && cache){
+        for(let i=(w.openings||[]).length-1; i>=0; i--){
+          const o = w.openings[i];
+          const ow = Math.min(wallLength(w,plan), Number(o.w)||0) * cache.scale;
+          const oh = Math.min(Number(w.h)||2.8, Number(o.h)||0) * cache.scale;
+          const sx = cache.ox + (Number(o.offset)||0) * cache.scale;
+          const sy = cache.oy + cache.rh - oh - (Number(o.sill)||0) * cache.scale;
+          if(pos.x >= sx && pos.x <= sx+ow && pos.y >= sy && pos.y <= sy+oh){
+            plannerState.selectedOpeningId = o.id;
+            plannerState.draggingOpening = { wallId: w.id, opId: o.id, startX: pos.x, origOffset: Number(o.offset)||0 };
+            renderPlanner();
+            return;
+          }
+        }
+      }
+      return;
+    }
+
+    const wpos = screenToWorld(pos.x, pos.y);
+    if(plannerState.tool === 'pan'){
+      plannerState.panOrigin = { sx: pos.x, sy: pos.y, px: plannerState.panX, py: plannerState.panY };
+      return;
+    }
+
+    if(plannerState.tool === 'select'){
+      for(const sl of (plan.slabs||[])){
+        const dims = ensureSlabDims(sl);
+        const pts = (sl.points && sl.points.length >= 3) ? sl.points : [
+          {x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}
+        ];
+        const cx = pts.reduce((s,pt)=>s+pt.x,0)/pts.length;
+        const cy = pts.reduce((s,pt)=>s+pt.y,0)/pts.length;
+        const sks = sl.skylights || [];
+        for(let i = sks.length - 1; i >= 0; i--){
+          const sk = sks[i];
+          const sw = Math.max(0.1, Number(sk.w) || 1.0);
+          const sd = Math.max(0.1, Number(sk.d) || 1.0);
+          const sx = (typeof sk.x === 'number') ? sk.x : cx;
+          const sy = (typeof sk.y === 'number') ? sk.y : cy;
+          if(Math.abs(wpos.x - sx) <= sw/2 && Math.abs(wpos.y - sy) <= sd/2){
+            sk.x = sx; sk.y = sy;
+            plannerState.selectedSlabId = sl.id;
+            plannerState.selectedSkylightId = sk.id;
+            plannerState.selectedWallId = null;
+            snapshotPlanState();
+            plannerState.draggingSkylight = {
+              slabId: sl.id,
+              skId: sk.id,
+              startX: wpos.x,
+              startY: wpos.y,
+              origX: sx,
+              origY: sy
+            };
+            renderPlanner();
+            return;
+          }
+        }
+      }
+      for(const sl of (plan.slabs||[])){
+        const dims = ensureSlabDims(sl);
+        const pts = (sl.points && sl.points.length >= 3) ? sl.points : [
+          {x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}
+        ];
+        for(let i=0; i<pts.length; i++){
+          if(Math.hypot(wpos.x - pts[i].x, wpos.y - pts[i].y) <= 0.40){
+            sl.points = pts.map(pt=>({x:pt.x,y:pt.y}));
+            plannerState.selectedSlabId = sl.id;
+            plannerState.selectedWallId = null;
+            plannerState.selectedSlabVertexIdx = i;
+            plannerState.selectedSlabEdgeIdx = null;
+            snapshotPlanState(); plannerState.draggingSlabVertex = { slabId: sl.id, vertexIdx: i };
+            renderPlanner();
+            return;
+          }
+        }
+      }
+      let bestEdge = null, bestEdgeDist = 0.40;
+      for(const sl of (plan.slabs||[])){
+        const dims = ensureSlabDims(sl);
+        const pts = (sl.points && sl.points.length >= 3) ? sl.points : [
+          {x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}
+        ];
+        for(let i=0; i<pts.length; i++){
+          const a = pts[i], b = pts[(i+1)%pts.length];
+          const d = distToSegment(wpos.x, wpos.y, a.x, a.y, b.x, b.y);
+          if(d < bestEdgeDist){
+            bestEdgeDist = d;
+            bestEdge = { sl, edgeIdx: i, pts: pts.map(pt=>({x:pt.x,y:pt.y})) };
+          }
+        }
+      }
+      if(bestEdge){
+        bestEdge.sl.points = bestEdge.pts;
+        plannerState.selectedSlabId = bestEdge.sl.id;
+        plannerState.selectedWallId = null;
+        plannerState.selectedSlabEdgeIdx = bestEdge.edgeIdx;
+        plannerState.selectedSlabVertexIdx = null;
+        snapshotPlanState(); plannerState.draggingSlabEdge = {
+          slabId: bestEdge.sl.id,
+          edgeIdx: bestEdge.edgeIdx,
+          startX: wpos.x,
+          startY: wpos.y,
+          origPts: bestEdge.pts.map(pt=>({x:pt.x,y:pt.y}))
+        };
+        renderPlanner();
+        return;
+      }
+      for(const n of plan.nodes){
+        if(Math.hypot(wpos.x - n.x, wpos.y - n.y) <= 0.40){
+          snapshotPlanState(); plannerState.draggingNodeId = n.id;
+          return;
+        }
+      }
+      let best = null, bestD = 0.40;
+      plan.walls.forEach(w => {
+        const { a, b } = wallEndpoints(plan, w);
+        const d = distToSegment(wpos.x, wpos.y, a.x, a.y, b.x, b.y);
+        if(d < bestD){ bestD = d; best = w; }
+      });
+      if(best){
+        toggleWallSelection(best.id);
+        const ends = wallEndpoints(plan, best);
+        snapshotPlanState();
+        plannerState.draggingWall = {
+          id: best.id,
+          startX: wpos.x,
+          startY: wpos.y,
+          origA: { x: ends.a.x, y: ends.a.y },
+          origB: { x: ends.b.x, y: ends.b.y }
+        };
+        renderPlanner();
+      } else {
+        const hitSlab = (plan.slabs||[]).slice().reverse().find(sl => {
+          const dims = ensureSlabDims(sl);
+          const pts = (sl.points && sl.points.length >= 3) ? sl.points : [
+            {x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}
+          ];
+          return pointInPolygon(wpos.x, wpos.y, pts);
+        });
+        if(hitSlab){
+          plannerState.selectedSlabId = hitSlab.id;
+          plannerState.selectedWallId = null;
+          const origPts = (hitSlab.points||[]).map(pt=>({x:pt.x,y:pt.y}));
+          const dims = ensureSlabDims(hitSlab);
+          const basePts = origPts.length >= 3 ? origPts : [{x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}];
+          const bcx = basePts.reduce((s,pt)=>s+pt.x,0)/basePts.length;
+          const bcy = basePts.reduce((s,pt)=>s+pt.y,0)/basePts.length;
+          const origSkylights = (hitSlab.skylights||[]).map(sk=>({...sk, x:(typeof sk.x==='number'?sk.x:bcx), y:(typeof sk.y==='number'?sk.y:bcy)}));
+          snapshotPlanState(); plannerState.draggingSlab = { id: hitSlab.id, startX: wpos.x, startY: wpos.y, origPts: basePts, origSkylights };
+          renderPlanner();
+        } else {
+          plannerState.boxSelect = { x1: wpos.x, y1: wpos.y, x2: wpos.x, y2: wpos.y };
+          drawPlanner();
+        }
+      }
+      return;
+    }
+
+    if(plannerState.tool === 'skylight'){
+      const hitSlab = (plan.slabs||[]).slice().reverse().find(sl => {
+        const dims = ensureSlabDims(sl);
+        const pts = (sl.points && sl.points.length >= 3) ? sl.points : [
+          {x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}
+        ];
+        return pointInPolygon(wpos.x, wpos.y, pts);
+      });
+      if(hitSlab){
+        addSkylight(hitSlab.id, snap(wpos.x), snap(wpos.y));
+        plannerState.selectedSlabId = hitSlab.id;
+        plannerState.selectedWallId = null;
+        plannerState.tool = 'select';
+        renderPlanner();
+      } else {
+        alert('Haz clic dentro de una losa para agregar el tragaluz.');
+      }
+      return;
+    }
+
+    if(plannerState.tool === 'door' || plannerState.tool === 'window'){
+      let best = null, bestD = 0.35;
+      plan.walls.forEach(w => {
+        const { a, b } = wallEndpoints(plan, w);
+        const d = distToSegment(wpos.x, wpos.y, a.x, a.y, b.x, b.y);
+        if(d < bestD){ bestD = d; best = w; }
+      });
+      if(best) addOpening(best.id, plannerState.tool);
+      return;
+    }
+
+    if(plannerState.tool === 'slabPoly'){
+      const draft = plannerState.slabDraftPoints || [];
+      let ptX = snap(wpos.x), ptY = snap(wpos.y);
+      if(draft.length >= 3 && Math.hypot(wpos.x - draft[0].x, wpos.y - draft[0].y) <= 0.4){
+        finishSlabDraft();
+        return;
+      }
+      const sn = findSnapNode(plan, wpos.x, wpos.y, null);
+      if(sn){ ptX = sn.x; ptY = sn.y; }
+      if(draft.length === 0 || Math.hypot(ptX - draft[draft.length-1].x, ptY - draft[draft.length-1].y) >= 0.1){
+        draft.push({ x: ptX, y: ptY });
+        plannerState.slabDraftPoints = draft;
+        drawPlanner();
+        const hud = document.getElementById('plannerHud');
+        if(hud) hud.textContent = `Losa por líneas: ${draft.length} vértice(s) · Haz clic en el primer punto o pulsa Cerrar losa.`;
+      }
+      return;
+    }
+
+    if(plannerState.tool === 'wall' || plannerState.tool === 'room' || plannerState.tool === 'slab'){
+      const sn = findSnapNode(plan, wpos.x, wpos.y, null);
+      const sx = sn ? sn.x : snap(wpos.x);
+      const sy = sn ? sn.y : snap(wpos.y);
+      plannerState.dragStart = { x: sx, y: sy, snapNodeId: sn ? sn.id : null };
+      plannerState.dragCurr = { x: sx, y: sy };
+      plannerState.snapTarget = null;
+      drawPlanner();
+    }
+  };
+
+  canvas.onpointermove = e => {
+    const pos = getPos(e);
+    const p = project(), plan = ensurePlan(p);
+
+    if(plannerState.view === 'elevation' && plannerState.draggingOpening){
+      plannerState.isDirty = true;
+      const d = plannerState.draggingOpening;
+      const w = plan.walls.find(x=>x.id===d.wallId);
+      const o = (w && w.openings ? w.openings.find(x=>x.id===d.opId) : undefined);
+      const cache = plannerState.elevCache;
+      if(w && o && cache){
+        const deltaM = (pos.x - d.startX) / cache.scale;
+        const maxOff = Math.max(0, wallLength(w,plan) - (Number(o.w)||0));
+        o.offset = Math.max(0, Math.min(maxOff, snap(d.origOffset + deltaM)));
+        drawPlanner();
+      }
+      return;
+    }
+
+    if(plannerState.panOrigin){
+      plannerState.panX = plannerState.panOrigin.px + (pos.x - plannerState.panOrigin.sx);
+      plannerState.panY = plannerState.panOrigin.py + (pos.y - plannerState.panOrigin.sy);
+      drawPlanner();
+      return;
+    }
+
+    if(plannerState.draggingNodeId){
+      const wpos = screenToWorld(pos.x, pos.y);
+      const node = getNode(plan, plannerState.draggingNodeId);
+      if(node){
+        const sn = findSnapNode(plan, wpos.x, wpos.y, node.id);
+        node.x = sn ? sn.x : snap(wpos.x);
+        node.y = sn ? sn.y : snap(wpos.y);
+        plannerState.snapTarget = sn ? { x: sn.x, y: sn.y } : null;
+        drawPlanner();
+      }
+      return;
+    }
+
+    if(plannerState.draggingWall){
+      const d = plannerState.draggingWall;
+      const w = plan.walls.find(x=>x.id===d.id);
+      if(w){
+        const wpos = screenToWorld(pos.x, pos.y);
+        const dx = snap(wpos.x - d.startX), dy = snap(wpos.y - d.startY);
+        const a = getNode(plan, w.nodeA), b = getNode(plan, w.nodeB);
+        if(a && b){
+          a.x = d.origA.x + dx; a.y = d.origA.y + dy;
+          b.x = d.origB.x + dx; b.y = d.origB.y + dy;
+          drawPlanner();
+        }
+      }
+      return;
+    }
+    if(plannerState.draggingSkylight){
+      const d = plannerState.draggingSkylight;
+      const sl = (plan.slabs||[]).find(x=>x.id===d.slabId);
+      const sk = (sl && sl.skylights ? sl.skylights.find(x=>x.id===d.skId) : undefined);
+      if(sk){
+        const wpos = screenToWorld(pos.x, pos.y);
+        const dx = snap(wpos.x - d.startX), dy = snap(wpos.y - d.startY);
+        sk.x = Number((d.origX + dx).toFixed(2));
+        sk.y = Number((d.origY + dy).toFixed(2));
+        drawPlanner();
+      }
+      return;
+    }
+    if(plannerState.draggingSlab){
+      const d = plannerState.draggingSlab;
+      const sl = (plan.slabs||[]).find(x=>x.id===d.id);
+      if(sl && Array.isArray(d.origPts)){
+        const wpos = screenToWorld(pos.x, pos.y);
+        const dx = snap(wpos.x - d.startX), dy = snap(wpos.y - d.startY);
+        sl.points = d.origPts.map(pt=>({ x: Number((pt.x + dx).toFixed(2)), y: Number((pt.y + dy).toFixed(2)) }));
+        if(Array.isArray(d.origSkylights)){
+          sl.skylights = d.origSkylights.map(sk=>({...sk, x: Number((sk.x + dx).toFixed(2)), y: Number((sk.y + dy).toFixed(2))}));
+        }
+        drawPlanner();
+      }
+      return;
+    }
+    if(plannerState.draggingSlabVertex){
+      const d = plannerState.draggingSlabVertex;
+      const sl = (plan.slabs||[]).find(x=>x.id===d.slabId);
+      if(sl && Array.isArray(sl.points) && sl.points[d.vertexIdx]){
+        const wpos = screenToWorld(pos.x, pos.y);
+        sl.points[d.vertexIdx] = { x: snap(wpos.x), y: snap(wpos.y) };
+        syncSlabMetricsFromPoints(sl);
+        drawPlanner();
+      }
+      return;
+    }
+    if(plannerState.draggingSlabEdge){
+      const d = plannerState.draggingSlabEdge;
+      const sl = (plan.slabs||[]).find(x=>x.id===d.slabId);
+      if(sl && Array.isArray(d.origPts)){
+        const wpos = screenToWorld(pos.x, pos.y);
+        const dx = snap(wpos.x - d.startX), dy = snap(wpos.y - d.startY);
+        const nextPts = d.origPts.map(pt=>({x:pt.x,y:pt.y}));
+        const i1 = d.edgeIdx, i2 = (i1 + 1) % nextPts.length;
+        nextPts[i1] = { x: Number((nextPts[i1].x + dx).toFixed(2)), y: Number((nextPts[i1].y + dy).toFixed(2)) };
+        nextPts[i2] = { x: Number((nextPts[i2].x + dx).toFixed(2)), y: Number((nextPts[i2].y + dy).toFixed(2)) };
+        sl.points = nextPts;
+        syncSlabMetricsFromPoints(sl);
+        drawPlanner();
+      }
+      return;
+    }
+
+    if(plannerState.boxSelect){
+      const wpos = screenToWorld(pos.x, pos.y);
+      plannerState.boxSelect.x2 = wpos.x;
+      plannerState.boxSelect.y2 = wpos.y;
+      drawPlanner();
+      return;
+    }
+
+    if(plannerState.dragStart){
+      const wpos = screenToWorld(pos.x, pos.y);
+      const sn = findSnapNode(plan, wpos.x, wpos.y, plannerState.dragStart.snapNodeId);
+      plannerState.dragCurr = { x: sn ? sn.x : snap(wpos.x), y: sn ? sn.y : snap(wpos.y), snapNodeId: sn ? sn.id : null };
+      plannerState.snapTarget = sn ? { x: sn.x, y: sn.y } : null;
+      drawPlanner();
+    }
+  };
+
+  canvas.onpointerup = () => {
+    const p = project(), plan = ensurePlan(p);
+    if(plannerState.draggingOpening){
+      plannerState.draggingOpening = null;
+      save();
+      renderPlanner();
+      return;
+    }
+    if(plannerState.panOrigin){ plannerState.panOrigin = null; return; }
+    if(plannerState.draggingNodeId){
+      plannerState.draggingNodeId = null;
+      plannerState.snapTarget = null;
+      save();
+      renderPlanner();
+      return;
+    }
+    if(plannerState.draggingWall){
+      plannerState.draggingWall = null;
+      save();
+      renderPlanner();
+      return;
+    }
+    if(plannerState.draggingSkylight){
+      plannerState.draggingSkylight = null;
+      save();
+      renderPlanner();
+      return;
+    }
+    if(plannerState.draggingSlab){
+      plannerState.draggingSlab = null;
+      save();
+      renderPlanner();
+      return;
+    }
+    if(plannerState.draggingSlabVertex){
+      plannerState.draggingSlabVertex = null;
+      save();
+      renderPlanner();
+      return;
+    }
+    if(plannerState.draggingSlabEdge){
+      plannerState.draggingSlabEdge = null;
+      save();
+      renderPlanner();
+      return;
+    }
+    if(plannerState.boxSelect){
+      const b = plannerState.boxSelect;
+      const minX = Math.min(b.x1, b.x2), maxX = Math.max(b.x1, b.x2);
+      const minY = Math.min(b.y1, b.y2), maxY = Math.max(b.y1, b.y2);
+      const moved = (maxX - minX) > 0.1 || (maxY - minY) > 0.1;
+      if(moved){
+        const hitIds = [];
+        plan.walls.forEach(w => {
+          const { a, b: nb } = wallEndpoints(plan, w);
+          const midX = (a.x + nb.x)/2, midY = (a.y + nb.y)/2;
+          const aIn = a.x >= minX && a.x <= maxX && a.y >= minY && a.y <= maxY;
+          const bIn = nb.x >= minX && nb.x <= maxX && nb.y >= minY && nb.y <= maxY;
+          const mIn = midX >= minX && midX <= maxX && midY >= minY && midY <= maxY;
+          if(aIn || bIn || mIn) hitIds.push(w.id);
+        });
+        plannerState.selectedWallIds = hitIds;
+        plannerState.selectedWallId = hitIds.length ? hitIds[0] : null;
+        plannerState.selectedSlabId = null;
+      } else {
+        clearWallSelection();
+        plannerState.selectedSlabId = null;
+      }
+      plannerState.boxSelect = null;
+      renderPlanner();
+      return;
+    }
+
+    if(plannerState.dragStart && plannerState.dragCurr){
+      const s = plannerState.dragStart, c = plannerState.dragCurr;
+      const secName = (plan.defaultSectionName || plannerState.defaultSectionName || 'Sección plano 1').trim() || 'Sección plano 1';
+      const getOrCreate = (x,y,existingId) => {
+        if(existingId && getNode(plan, existingId)) return getNode(plan, existingId);
+        const found = findSnapNode(plan, x, y, null);
+        if(found) return found;
+        const n = { id: uid(), x, y };
+        plan.nodes.push(n);
+        return n;
+      };
+      if(plannerState.tool === 'wall' && Math.hypot(c.x-s.x, c.y-s.y) >= 0.2){
+      plannerState.isDirty = true;
+        const nA = getOrCreate(s.x, s.y, s.snapNodeId);
+        const nB = getOrCreate(c.x, c.y, s.snapNodeId);
+        const w = {
+          id: uid(), name: `Muro ${plan.walls.length+1}`, sectionName: secName,
+          nodeA: nA.id, nodeB: nB.id, h: 2.8, type: 1, mode: 'supply', color: 'Blanco', bothSides: false, openings: []
+        };
+        plan.walls.push(w);
+        plannerState.selectedWallId = w.id;
+        save();
+      } else if(plannerState.tool === 'room' && Math.abs(c.x-s.x) >= 0.5 && Math.abs(c.y-s.y) >= 0.5){
+      plannerState.isDirty = true;
+        const x1 = Math.min(s.x, c.x), x2 = Math.max(s.x, c.x);
+        const y1 = Math.min(s.y, c.y), y2 = Math.max(s.y, c.y);
+        const nTL = getOrCreate(x1, y1, null);
+        const nTR = getOrCreate(x2, y1, null);
+        const nBR = getOrCreate(x2, y2, null);
+        const nBL = getOrCreate(x1, y2, null);
+        [
+          {a:nTL,b:nTR,n:'Muro Norte'},{a:nTR,b:nBR,n:'Muro Este'},
+          {a:nBR,b:nBL,n:'Muro Sur'},{a:nBL,b:nTL,n:'Muro Oeste'}
+        ].forEach(m=>{
+          plan.walls.push({
+            id: uid(), name: m.n, sectionName: secName,
+            nodeA: m.a.id, nodeB: m.b.id, h: 2.8, type: 1, mode: 'supply', color: 'Blanco', bothSides: false, openings: []
+          });
+        });
+        plannerState.selectedWallId = plan.walls[plan.walls.length-1].id;
+        save();
+      } else if(plannerState.tool === 'slab' && Math.abs(c.x-s.x) >= 0.2 && Math.abs(c.y-s.y) >= 0.2){
+      plannerState.isDirty = true;
+        const x1 = Math.min(s.x, c.x), x2 = Math.max(s.x, c.x);
+        const y1 = Math.min(s.y, c.y), y2 = Math.max(s.y, c.y);
+        plan.slabs = (plan.slabs !== undefined && plan.slabs !== null) ? plan.slabs : [];
+        const sw = Math.max(0.2, Number((x2-x1).toFixed(2)));
+        const sd = Math.max(0.2, Number((y2-y1).toFixed(2)));
+        const sl = {
+          id: uid(), name: `Losa ${plan.slabs.length+1}`, sectionName: secName,
+          type: 2,
+          mode: 'supply', color: 'Blanco',
+          w: sw, d: sd,
+          points: [{x:x1,y:y1},{x:x1+sw,y:y1},{x:x1+sw,y:y1+sd},{x:x1,y:y1+sd}]
+        };
+        plan.slabs.push(sl);
+        plannerState.selectedSlabId = sl.id;
+        plannerState.selectedWallId = null;
+        save();
+      }
+      plannerState.dragStart = null;
+      plannerState.dragCurr = null;
+      plannerState.snapTarget = null;
+      renderPlanner();
+    }
+  };
+
+  // Safari de iOS 12 (iPad mini 2) no implementa Pointer Events.
+  // Este puente convierte los gestos táctiles en los mismos eventos que usa el editor.
+  if (!window.PointerEvent) {
+    let activeTouchId = null;
+    const touchPoint = touch => ({
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+      pointerId: 1,
+      preventDefault: function() {}
+    });
+    canvas.addEventListener('touchstart', function(e) {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const touch = e.changedTouches[0];
+      activeTouchId = touch.identifier;
+      if (canvas.onpointerdown) canvas.onpointerdown(touchPoint(touch));
+      e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', function(e) {
+      if (activeTouchId === null || !e.touches) return;
+      let touch = null;
+      for (let i = 0; i < e.touches.length; i++) {
+        if (e.touches[i].identifier === activeTouchId) { touch = e.touches[i]; break; }
+      }
+      if (!touch) return;
+      if (canvas.onpointermove) canvas.onpointermove(touchPoint(touch));
+      e.preventDefault();
+    }, { passive: false });
+    const finishTouch = function(e) {
+      if (activeTouchId === null) return;
+      let found = false;
+      if (e.changedTouches) {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === activeTouchId) { found = true; break; }
+        }
+      }
+      if (!found && e.type !== 'touchcancel') return;
+      if (canvas.onpointerup) canvas.onpointerup(touchPoint({clientX:0, clientY:0}));
+      activeTouchId = null;
+      e.preventDefault();
+    };
+    canvas.addEventListener('touchend', finishTouch, { passive: false });
+    canvas.addEventListener('touchcancel', finishTouch, { passive: false });
+  }
+}
+
+function drawPlanner(){
+  const canvas = document.getElementById('planCanvas');
+  if(!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = plannerState.canvasW || Math.max(300, Math.floor(canvas.getBoundingClientRect().width || canvas.width / dpr));
+  const h = plannerState.canvasH || Math.max(300, Math.floor(canvas.getBoundingClientRect().height || canvas.height / dpr));
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const view = { width: w, height: h };
+  const p = project(), plan = ensurePlan(p);
+  ctx.clearRect(0, 0, w, h);
+  if(!p){
+    ctx.fillStyle = '#56677c'; ctx.font = '15px system-ui,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Crea o abre un proyecto para dibujar en el plano.', w/2, h/2);
+    return;
+  }
+
+  if(plannerState.view === 'elevation'){
+    drawElevation(ctx, view, plan, plan.walls.find(wall=>wall.id===plannerState.selectedWallId));
+    return;
+  }
+
+  const step = plannerState.zoom;
+  ctx.strokeStyle = '#e8eef5'; ctx.lineWidth = 1;
+  for(let x = plannerState.panX % step; x < w; x += step){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for(let y = plannerState.panY % step; y < h; y += step){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+
+  (plan.slabs || []).forEach(sl => {
+    const dims = ensureSlabDims(sl);
+    const pts = (sl.points && sl.points.length >= 3) ? sl.points : [
+      {x:1,y:1},{x:1+dims.w,y:1},{x:1+dims.w,y:1+dims.d},{x:1,y:1+dims.d}
+    ];
+    const isSel = sl.id === plannerState.selectedSlabId;
+    ctx.beginPath();
+    pts.forEach((pt, idx) => {
+      const sp = worldToScreen(pt.x, pt.y);
+      if(idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = isSel ? 'rgba(15,118,110,0.30)' : 'rgba(13,148,136,0.20)';
+    ctx.fill();
+    ctx.strokeStyle = isSel ? '#0f766e' : '#0d9488';
+    ctx.setLineDash([7,4]);
+    ctx.lineWidth = isSel ? 3 : 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const cx = pts.reduce((sum,pt)=>sum+pt.x,0)/pts.length;
+    const cy = pts.reduce((sum,pt)=>sum+pt.y,0)/pts.length;
+    const sc = worldToScreen(cx, cy);
+    ctx.fillStyle = '#0f766e';
+    ctx.font = 'bold 12px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${sl.name||'Losa'} (${slabArea(sl).toFixed(2)} m²)`, sc.x, sc.y);
+
+    for(let i=0; i<pts.length; i++){
+      const a = pts[i], b = pts[(i+1)%pts.length];
+      const sa = worldToScreen(a.x, a.y), sb = worldToScreen(b.x, b.y);
+      const isEdgeSel = isSel && plannerState.selectedSlabEdgeIdx === i;
+      if(isEdgeSel){
+        ctx.strokeStyle = '#047857';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(sa.x, sa.y); ctx.lineTo(sb.x, sb.y); ctx.stroke();
+      }
+      const elen = Math.hypot(b.x - a.x, b.y - a.y);
+      if(elen >= 0.4){
+        const mx = (sa.x + sb.x)/2, my = (sa.y + sb.y)/2;
+        ctx.font = '11px system-ui,sans-serif';
+        const txt = `${elen.toFixed(2)} m`;
+        const tw = ctx.measureText(txt).width;
+        ctx.fillStyle = isEdgeSel ? '#0f766e' : 'rgba(255,255,255,0.9)';
+        ctx.fillRect(mx - tw/2 - 3, my - 8, tw + 6, 16);
+        ctx.fillStyle = isEdgeSel ? '#fff' : '#0f766e';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, mx, my);
+      }
+    }
+
+    (sl.skylights || []).forEach((sk, skIdx) => {
+      const sw = Math.max(0.1, Number(sk.w) || 1.0);
+      const sd = Math.max(0.1, Number(sk.d) || 1.0);
+      const sx = (typeof sk.x === 'number') ? sk.x : cx;
+      const sy = (typeof sk.y === 'number') ? sk.y : cy;
+      const p1 = worldToScreen(sx - sw/2, sy - sd/2);
+      const p2 = worldToScreen(sx + sw/2, sy + sd/2);
+      const rw = p2.x - p1.x, rh = p2.y - p1.y;
+      ctx.fillStyle = sk.exclude !== false ? 'rgba(255,255,255,0.92)' : 'rgba(254,243,199,0.75)';
+      ctx.fillRect(p1.x, p1.y, rw, rh);
+      const isSkSel = sk.id === plannerState.selectedSkylightId;
+      ctx.strokeStyle = isSkSel ? '#0f172a' : (sk.exclude !== false ? '#0284c7' : '#d97706');
+      ctx.lineWidth = isSkSel ? 3 : 2;
+      ctx.setLineDash([4,3]);
+      ctx.strokeRect(p1.x, p1.y, rw, rh);
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.moveTo(p2.x, p1.y); ctx.lineTo(p1.x, p2.y);
+      ctx.stroke();
+      ctx.fillStyle = '#0369a1';
+      ctx.font = 'bold 10px system-ui,sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`Tragaluz ${skIdx+1} (${sw.toFixed(1)}×${sd.toFixed(1)})`, (p1.x+p2.x)/2, (p1.y+p2.y)/2);
+    });
+
+    pts.forEach((pt, idx) => {
+      const sp = worldToScreen(pt.x, pt.y);
+      const isVSel = isSel && plannerState.selectedSlabVertexIdx === idx;
+      ctx.fillStyle = isVSel ? '#0f766e' : '#ffffff';
+      ctx.strokeStyle = '#0f766e';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, isVSel ? 7 : 5.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    });
+  });
+
+  plan.walls.forEach(w => {
+    const { a: na, b: nb } = wallEndpoints(plan, w);
+    const a = worldToScreen(na.x, na.y), b = worldToScreen(nb.x, nb.y);
+    const isSel = isWallSelected(w.id);
+
+    ctx.strokeStyle = isSel ? '#1764c0' : '#243b55';
+    ctx.lineWidth = isSel ? 9 : 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+
+    const len = wallLength(w, plan);
+    if(len > 0 && (w.openings||[]).length){
+      const ux = (nb.x-na.x)/len, uy = (nb.y-na.y)/len;
+      w.openings.forEach(o => {
+        const start = Math.max(0, Number(o.offset)||0);
+        const end = Math.min(len, start + (Number(o.w)||0));
+        const p1 = worldToScreen(na.x + ux*start, na.y + uy*start);
+        const p2 = worldToScreen(na.x + ux*end, na.y + uy*end);
+        ctx.strokeStyle = o.kind==='door' ? '#d97706' : '#0ea5e9';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      });
+    }
+
+    const mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+    const label = `${len.toFixed(2)} m${w.bothSides?' ×2':''}`;
+    ctx.font = 'bold 12px system-ui,sans-serif';
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = isSel ? '#1764c0' : 'rgba(255,255,255,0.94)';
+    ctx.fillRect(mx - tw/2 - 4, my - 10, tw + 8, 18);
+    ctx.fillStyle = isSel ? '#fff' : '#15365a';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, mx, my - 1);
+  });
+
+  plan.nodes.forEach(n => {
+    const sp = worldToScreen(n.x, n.y);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#15365a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(sp.x, sp.y, 6, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  });
+
+  if(plannerState.snapTarget){
+    const sp = worldToScreen(plannerState.snapTarget.x, plannerState.snapTarget.y);
+    ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(sp.x, sp.y, 11, 0, Math.PI*2); ctx.stroke();
+  }
+
+  if(plannerState.dragStart && plannerState.dragCurr){
+    const s = worldToScreen(plannerState.dragStart.x, plannerState.dragStart.y);
+    const c = worldToScreen(plannerState.dragCurr.x, plannerState.dragCurr.y);
+    ctx.strokeStyle = '#1764c0'; ctx.setLineDash([6,4]); ctx.lineWidth = 3;
+    if(plannerState.tool === 'wall'){ ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(c.x,c.y); ctx.stroke(); }
+    else if(plannerState.tool === 'room'){ ctx.strokeRect(s.x, s.y, c.x-s.x, c.y-s.y); }
+    else if(plannerState.tool === 'slab'){
+      ctx.fillStyle = 'rgba(13,148,136,0.18)';
+      ctx.fillRect(s.x, s.y, c.x-s.x, c.y-s.y);
+      ctx.strokeStyle = '#0f766e';
+      ctx.strokeRect(s.x, s.y, c.x-s.x, c.y-s.y);
+    }
+    ctx.setLineDash([]);
+  }
+
+  if(plannerState.boxSelect){
+    const b = plannerState.boxSelect;
+    const s1 = worldToScreen(b.x1, b.y1), s2 = worldToScreen(b.x2, b.y2);
+    const rx = Math.min(s1.x, s2.x), ry = Math.min(s1.y, s2.y);
+    const rw = Math.abs(s2.x - s1.x), rh = Math.abs(s2.y - s1.y);
+    ctx.fillStyle = 'rgba(23,100,192,0.12)';
+    ctx.strokeStyle = '#1764c0';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5,4]);
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeRect(rx, ry, rw, rh);
+    ctx.setLineDash([]);
+  }
+
+  const draft = plannerState.slabDraftPoints || [];
+  if(draft.length){
+    ctx.beginPath();
+    draft.forEach((pt, idx) => {
+      const sp = worldToScreen(pt.x, pt.y);
+      if(idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+    });
+    ctx.strokeStyle = '#0f766e';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6,4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for(let i=0; i<draft.length-1; i++){
+      const a = draft[i], b = draft[i+1];
+      const sa = worldToScreen(a.x, a.y), sb = worldToScreen(b.x, b.y);
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if(len >= 0.3){
+        const mx = (sa.x + sb.x)/2, my = (sa.y + sb.y)/2;
+        ctx.fillStyle = 'rgba(240,253,250,0.95)';
+        ctx.fillRect(mx - 24, my - 9, 48, 18);
+        ctx.fillStyle = '#0f766e';
+        ctx.font = 'bold 11px system-ui,sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${len.toFixed(2)} m`, mx, my);
+      }
+    }
+
+    draft.forEach((pt, idx) => {
+      const sp = worldToScreen(pt.x, pt.y);
+      ctx.fillStyle = idx === 0 ? '#0f766e' : '#ffffff';
+      ctx.strokeStyle = '#0f766e';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, idx === 0 ? 7 : 5.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    });
+  }
+}
+
+function drawElevation(ctx, canvas, plan, w){
+  if(!w){
+    ctx.fillStyle = '#56677c'; ctx.font = '16px system-ui,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Selecciona un muro en la lista para ver su alzado frontal.', canvas.width/2, canvas.height/2);
+    return;
+  }
+  const len = wallLength(w, plan), h = Number(w.h)||2.8;
+  const pad = 90;
+  const scale = Math.min((canvas.width - pad*2)/Math.max(len,0.5), (canvas.height - pad*2)/Math.max(h,0.5));
+  const rw = len * scale, rh = h * scale;
+  const ox = (canvas.width - rw)/2, oy = (canvas.height - rh)/2;
+  plannerState.elevCache = { ox, oy, rw, rh, scale };
+
+  ctx.fillStyle = '#eef3f9'; ctx.strokeStyle = '#15365a'; ctx.lineWidth = 3;
+  ctx.fillRect(ox, oy, rw, rh); ctx.strokeRect(ox, oy, rw, rh);
+
+  const ops = w.openings || [];
+  ops.forEach((o, idx) => {
+    const ow = Math.min(len, Number(o.w)||0) * scale;
+    const oh = Math.min(h, Number(o.h)||0) * scale;
+    const sx = ox + Math.max(0, Math.min(len-(Number(o.w)||0), Number(o.offset)||0)) * scale;
+    const sy = oy + rh - oh - (Number(o.sill)||0) * scale;
+    const overlap = ops.some((other,j)=>j!==idx && openingsOverlap(o,other));
+    const isSel = o.id === plannerState.selectedOpeningId;
+
+    ctx.fillStyle = overlap ? '#fecaca' : (o.exclude!==false ? '#fff' : '#fde68a');
+    ctx.strokeStyle = isSel ? '#1764c0' : (o.kind==='door' ? '#b45309' : '#0284c7');
+    ctx.lineWidth = isSel ? 3 : 2;
+    ctx.fillRect(sx, sy, ow, oh); ctx.strokeRect(sx, sy, ow, oh);
+
+    ctx.fillStyle = '#18283b'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`${o.kind==='door'?'Puerta':'Ventana'} (${o.w}×${o.h} m)`, sx + ow/2, sy + oh/2);
+  });
+
+  ctx.strokeStyle = '#1764c0'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ox, oy+rh+24); ctx.lineTo(ox+rw, oy+rh+24); ctx.stroke();
+  ctx.fillStyle = '#1764c0'; ctx.font = 'bold 14px system-ui,sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Largo: ${len.toFixed(2)} m`, ox + rw/2, oy + rh + 42);
+
+  ctx.beginPath(); ctx.moveTo(ox-24, oy); ctx.lineTo(ox-24, oy+rh); ctx.stroke();
+  ctx.save(); ctx.translate(ox-40, oy + rh/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText(`Alto: ${h.toFixed(2)} m`, 0, 0); ctx.restore();
+
+  ctx.fillStyle = '#15365a'; ctx.font = 'bold 16px system-ui,sans-serif';
+  ctx.fillText(`${w.name}${w.bothSides?' (2 caras)':''} — Superficie neta: ${wallNetArea(w,plan).toFixed(2)} m² (Bruta: ${wallGrossArea(w,plan).toFixed(2)} m²)`, canvas.width/2, oy - 24);
+}
+
+render();
+</script></html>
